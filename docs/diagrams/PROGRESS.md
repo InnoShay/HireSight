@@ -5,8 +5,11 @@
 - M1: audit, inventory script, model, checklist, story scripts.
 - M2: signature, design system, build, browser tests, slice (cover, map, server-route dive, heartbeat plate, ranking story).
 
+- M3: context, data, failure, delivery, status, repository and four flow plates; grand tour and all stories play.
+
 ## Next
-- M3: essential plates, grand tour, core flow stories.
+- M4: the remaining plates in `CHECKLIST.md`.
+- M5: lenses, impact, trace, speaker view, exports, set pieces.
 
 ## Run
 - `cd docs/diagrams && npm ci && npm run atlas` (inventory, model check, build, browser test).
