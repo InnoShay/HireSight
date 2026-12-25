@@ -137,7 +137,7 @@
       const sub = h('text', { class: 'sub', x: tx, y: height + 1 }, text);
       height += wrap(sub, subText, width, tx, 16, 3) * 16 + 1;
     }
-    if (e.status !== 'built') {
+    if (e.status !== 'built' && !opt.inline) {
       const st = h('text', { class: 'stat', x: tx, y: height + 2 }, text);
       st.textContent = e.kind === 'gap' ? 'NOT BUILT' : e.status.toUpperCase();
       height += 15;
@@ -240,6 +240,7 @@
       h('text', { class: 'fn', x: x + 34, y: 27 }, s).textContent = file;
       h('text', { class: 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
       h('text', { class: 'why sub', x: x + 34, y: 47 }, s).textContent = why;
+      h('text', { class: 'fail sub', x: x + 34, y: 47 }, s).textContent = 'Analysis complete.';
       if (rank === 2) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
     });
   }
@@ -505,7 +506,7 @@
 
   function show(id, { from = null, enter = true } = {}) {
     const view = views.get(id) || A.views[0];
-    const key = `${view.id} ${new URLSearchParams(location.hash.slice(1)).get('flat') || ''}`;
+    const key = `${view.id} `;
     const changed = state.view !== view.id || !current || current.key !== key;
     if (changed) {
       svg.textContent = '';
@@ -557,7 +558,8 @@
 
   /* ---------- map: hover, select, dive ---------- */
   function light(id) {
-    if (state.story) return;
+    // Lenses and the pulled plug own the dimming.
+    if (state.story || state.lens || state.view === 'plug') return;
     if (!id) { emphasise(); return; }
     const linked = new Set([id]);
     for (const r of A.relations) {
@@ -621,7 +623,7 @@
     if (!boxes.length || current.height || views.get(state.view).type !== 'graph') return home();
     const ledger = views.get(state.view).ledger;
     if (ledger) boxes.push({ x: ledger.x, y: ledger.y - 30, w: ledger.w, h: 4 * 62 + 30 });
-    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
+    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note, .route > text')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
     let [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b.x)) - 64, Math.min(...boxes.map((b) => b.y)) - 40, Math.max(...boxes.map((b) => b.x + b.w)) + 64, Math.max(...boxes.map((b) => b.y + b.h)) + 40];
     // Grow until every object the window touches is wholly inside it.
     for (let pass = 0; pass < 6; pass += 1) {
@@ -634,7 +636,7 @@
       if (!cut.length) break;
       [x0, y0, x1, y1] = [Math.min(x0, ...cut.map((b) => b.x - 12)), Math.min(y0, ...cut.map((b) => b.y - 12)), Math.max(x1, ...cut.map((b) => b.x + b.w + 12)), Math.max(y1, ...cut.map((b) => b.y + b.h + 12))];
     }
-    return x1 - x0 >= 1240 ? home() : [x0, y0, x1 - x0, y1 - y0];
+    return x1 - x0 >= 1240 ? home() : [x0, y0, x1 - x0, y1 - y0].map(Math.round);
   }
 
   function renderStep() {
@@ -1055,5 +1057,5 @@
   document.body.classList.toggle('still', !state.motion);
   $('#verified').textContent = `Verified against commit ${A.meta.commit} on ${A.meta.verified}${A.meta.stale.length ? ` · ${A.meta.stale.length} items out of date` : ''}`;
   document.fonts.ready.then(() => { drawCover(); route(); requestAnimationFrame(loop); document.body.dataset.ready = '1'; });
-  window.atlas = { go, state, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
+  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
 })();

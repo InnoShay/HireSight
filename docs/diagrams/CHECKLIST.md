@@ -70,4 +70,5 @@ E = essential, S = supporting, private = built only in the internal edition (fro
 | Ride the request, assembly | S | Tools sheet |
 | Pull the plug | E | `plug` |
 | Two product-specific set pieces | E | `one-resume`, `order` |
+| Trust lens | S | Sign-in screens and outside parties. Findings stay out of the public edition |
 | Time-lapse | skip | History does not show the architecture growing |

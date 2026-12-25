@@ -134,7 +134,7 @@ for (const file of ['index.html', 'shareable.html']) {
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.atlas.go({ view: 'plug' }));
   await page.locator('.node[data-id="ext.gemini"]').click();
-  await expect('pulling the plug marks nothing', () => document.querySelectorAll('.node.degrades').length === 3 && document.querySelector('.node[data-id="api.quickrank"].keeps'));
+  await expect('pulling the plug marks nothing', () => document.querySelectorAll('.node.degrades').length === 2 && document.querySelectorAll('.node.stops').length === 2 && document.querySelector('.node[data-id="api.quickrank"].keeps'));
   await page.waitForTimeout(1500);
     await page.screenshot({ path: join(shots, 'piece-plug.png') });
   await page.locator('.node[data-id="ext.gemini"]').click();
@@ -161,7 +161,7 @@ for (const file of ['index.html', 'shareable.html']) {
   await page.evaluate(() => window.atlas.go({ view: 'order' }));
   await expect('order plate shows no reasons', () => document.querySelector('.ledger')?.dataset.screen === 'explained');
   await page.getByRole('button', { name: 'Model fails' }).click();
-  await expect('order plate does not fail the model', () => document.querySelector('.ledger').dataset.screen === 'ranked');
+  await expect('order plate does not fail the model', () => document.querySelector('.ledger').dataset.screen === 'failed');
   await page.waitForTimeout(1500);
     await page.screenshot({ path: join(shots, 'piece-order.png') });
   await page.evaluate(() => window.atlas.tools.rideRequest('heartbeat'));
@@ -180,6 +180,10 @@ for (const file of ['index.html', 'shareable.html']) {
   await page.keyboard.press('Escape');
   const xml = await page.evaluate(() => window.atlas.tools.plateSVG());
   if (!xml.startsWith('<svg') || xml.includes('<parsererror')) errors.push('interaction: SVG export is not an SVG');
+  await page.evaluate(() => window.atlas.go({ view: 'heartbeat' }));
+  await page.waitForTimeout(600);
+  const slips = await page.evaluate(() => [...new DOMParser().parseFromString(window.atlas.tools.plateSVG(), 'image/svg+xml').querySelectorAll('.slip')].map((s) => s.getAttribute('style').match(/transform:[^;]+/)?.[0]));
+  if (slips.length !== 4 || new Set(slips).size !== 4) errors.push('interaction: exported ledger rows lose their places');
   await page.evaluate(() => window.atlas.tools.startGallery());
   await expect('gallery does not start', () => document.body.classList.contains('gallery'));
   await page.keyboard.press('Shift');

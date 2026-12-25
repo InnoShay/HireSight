@@ -25,40 +25,100 @@
     const lines = h('g', {}, layer);
     h('text', { class: 'th', x: 0, y: 14 }, layer).textContent = 'OUTSIDE SERVICES · CHOOSE ONE';
     h('text', { class: 'th', x: 760, y: 14 }, layer).textContent = 'PARTS OF THE PRODUCT';
-    view.externals.forEach(([id, text], i) => box(layer, nodes, id, 0, 46 + i * 72, 330, 54, text, i));
-    view.parts.forEach(([id, text], i) => box(layer, nodes, id, 760 + (i % 2) * 290, 46 + Math.floor(i / 2) * 72, 270, 54, text, i + 8));
-    const say = h('g', { class: 'say' }, layer);
+    const add = (id, text, x, y, w, hh, i) => {
+      const n = X.drawNode(layer, [id, x, y, w, hh, { name: el.get(id)?.status === 'built' ? text : `${text} · partial`, sub: '', inline: true }], i);
+      if (n) nodes.set(id, { ...n, y0: y });
+    };
+    view.externals.forEach(([id, text], i) => add(id, text, 0, 46 + i * 70, 330, 52, i));
+    view.parts.forEach(([id, text], i) => add(id, text, 760, 30 + i * 41, 420, 35, i + 8));
+    const say = h('g', {}, layer);
     return { nodes, routes: new Map(), lines, say };
   };
 
   X.builders.exploded = (view, layer) => {
     const nodes = new Map();
-    const flat = params().get('flat') === '1';
+    const under = h('g', {}, layer);
+    const risers = h('g', {}, layer);
     const floors = view.floors.map(([title, items], f) => {
-      const g = h('g', { class: 'floor', style: `--i:${f}` }, layer);
-      const y = 20 + f * 160;
-      const skew = flat ? 0 : 120;
-      h('path', { class: 'slab', d: `M${skew} ${y}H1320L${1320 - skew} ${y + 112}H0Z` }, g);
-      h('text', { class: 'th', x: skew + 16, y: y + 24 }, g).textContent = title.toUpperCase();
-      return { g, y, items };
+      const slab = h('path', { class: 'slab' }, under);
+      const g = h('g', { class: 'floor' }, layer);
+      const label = h('text', { class: 'th', y: 20 + f * 160 + 24 }, g);
+      label.textContent = title.toUpperCase();
+      items.forEach(([id, text, col], i) => box(g, nodes, id, 106 + col * 188, 60 + f * 160, 176, 46, text, f * 4 + i));
+      return { g, slab, label, items, y: 20 + f * 160 };
     });
-    const at = (f, i) => {
-      const n = floors[f].items.length;
-      const w = 210;
-      return { x: 150 + i * ((1020 - w) / Math.max(1, n - 1)), y: floors[f].y + 40, w, h: 46 };
+    // t runs from 0 (folded flat) to 1 (lifted apart).
+    const draw = (t) => {
+      const skew = 120 * t;
+      const shift = (f) => (1 - t) * (51 - f * 34);
+      floors.forEach((fl, f) => {
+        const y = fl.y + shift(f);
+        fl.slab.setAttribute('d', `M${skew} ${y}H1320L${1320 - skew} ${y + 112}H0Z`);
+        fl.g.setAttribute('transform', `translate(0 ${shift(f)})`);
+        fl.label.setAttribute('x', skew + 16);
+      });
+      risers.textContent = '';
+      for (const [a, i, b, j] of view.links) {
+        const px = 194 + floors[a].items[i][2] * 188;
+        const qx = 194 + floors[b].items[j][2] * 188;
+        const py = floors[a].y + 86 + shift(a);
+        const qy = floors[b].y + 40 + shift(b);
+        // A line that skips a floor turns early, above the floor it passes.
+        const mid = b - a > 1 ? py + 12 + i * 4 : qy - 24 + i * 3;
+        h('path', { class: 'riser', d: `M${px} ${py}V${mid}H${qx}V${qy}` }, risers);
+        h('path', { class: 'riserhead', d: `M${qx} ${qy}l-4 -9h8z` }, risers);
+      }
     };
-    for (const [a, i, b, j] of view.links) {
-      const p = at(a, i);
-      const q = at(b, j);
-      const mid = q.y - 22;
-      h('path', { class: 'riser', d: `M${p.x + p.w / 2} ${p.y + p.h}V${mid}H${q.x + q.w / 2}V${q.y}` }, floors[a].g);
-    }
-    floors.forEach((fl, f) => fl.items.forEach(([id, text], i) => { const b = at(f, i); box(fl.g, nodes, id, b.x, b.y, b.w, b.h, text, f * 4 + i); }));
-    return { nodes, routes: new Map(), floors: floors.map((f) => f.g) };
+    const at = params().get('flat') === '1' ? 0 : 1;
+    draw(at);
+    return { nodes, routes: new Map(), draw, at };
+  };
+
+  X.builders.resume = (view, layer) => {
+    const nodes = new Map();
+    const gap = 1320 / view.stations.length;
+    const lines = (g, x, y, widths) => widths.forEach((w, k) => h('path', { class: 'ink', d: `M${x} ${y + k * 13}h${w}` }, g));
+    const word = (g, x, y, cls, text) => { h('text', { class: cls, x, y, 'text-anchor': 'middle' }, g).textContent = text; };
+    const forms = [
+      (g, c) => { h('path', { class: 'body', d: `M${c - 48} 130h72l24 24v126h-96z` }, g); lines(g, c - 34, 176, [68, 60, 68, 40]); word(g, c, 262, 'fn', 'resume_a.pdf'); },
+      (g, c) => { h('rect', { class: 'body plain', x: c - 70, y: 130, width: 140, height: 150 }, g); lines(g, c - 56, 154, [112, 96, 108, 70, 112, 90, 104, 60, 86]); },
+      (g, c) => { h('rect', { class: 'body', x: c - 70, y: 130, width: 140, height: 150 }, g); word(g, c, 220, 'figure', '82%'); word(g, c, 250, 'sub', 'similarity'); },
+      (g, c) => { h('rect', { class: 'body', x: c - 80, y: 130, width: 160, height: 150 }, g); [0, 1, 2].forEach((k) => { h('path', { class: 'inner', d: `M${c - 80} ${180 + k * 34}h160` }, g); word(g, c - 62, 168 + k * 34, 'rank', k + 1); }); lines(g, c - 40, 162, [90]); lines(g, c - 40, 196, [66]); lines(g, c - 40, 230, [48]); },
+      (g, c) => { h('rect', { class: 'body plain', x: c - 70, y: 160, width: 140, height: 90 }, g); h('path', { class: 'bracket', d: `M${c - 76} 154h-8v102h8M${c + 76} 154h8v102h-8` }, g); lines(g, c - 56, 184, [112, 96, 108, 74]); },
+      (g, c) => { h('rect', { class: 'body', x: c - 80, y: 150, width: 160, height: 110 }, g); for (const off of [6, 12]) h('path', { class: 'inner', d: `M${c - 80} ${260 - off}h160` }, g); word(g, c, 188, 'fn', 'resume_a.pdf'); word(g, c, 224, 'name', '82%'); },
+    ];
+    h('text', { class: 'th', x: 0, y: 100 }, layer).textContent = 'WHAT THE RESUME IS · ILLUSTRATIVE';
+    h('path', { class: 'lane', d: `M${gap / 2} 330H${1320 - gap / 2}` }, layer);
+    view.stations.forEach(([id, name, does, rub], i) => {
+      const c = i * gap + gap / 2;
+      const g = h('g', { class: 'node station form', style: `--i:${i * 4}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${name}. ${does}. ${rub}` }, layer);
+      forms[i](g, c);
+      h('circle', { class: 'dot', cx: c, cy: 330, r: 13 }, g);
+      word(g, c, 335, 'item', i + 1);
+      word(g, c, 384, 'name', name);
+      [[does, 414, 'item'], [rub, 484, 'note']].forEach(([text, y, cls]) => {
+        const t = h('text', { class: cls, x: c, y, 'text-anchor': 'middle' }, g);
+        X.wrap(t, text, gap - 24, c, 21, 3);
+      });
+      nodes.set(id, { g, box: { x: i * gap, y: 120, w: gap, h: 420 }, e: el.get(id) });
+    });
+    const slip = h('path', { class: 'traveller', d: 'M-9 -6h18v12h-18z' }, layer);
+    slip.style.offsetPath = `path('M${gap / 2} 330H${1320 - gap / 2}')`;
+    return { nodes, routes: new Map() };
   };
 
   X.builders.order = (view, layer) => {
     const built = X.builders.graph({ ...view, ledger: null, routes: [] }, layer);
+    const route = (cls, d, tip, x, y, text) => {
+      const g = h('g', { class: `route ${cls}` }, layer);
+      h('path', { class: 'line', d }, g);
+      h('path', { class: 'head', d: tip }, g);
+      h('text', { x, y, 'text-anchor': 'middle' }, g).textContent = text;
+      return g;
+    };
+    route('request order-sim', 'M300 105H508', 'M508 105l-10 -4v8z', 404, 94, 'sets the order');
+    const why = route('response order-why', 'M300 405H780V352', 'M780 346l-4 10h8z', 540, 394, 'writes the reasons');
+    h('path', { class: 'cross', d: X.SHAPES.error, transform: 'translate(650 405) scale(1.6)' }, why);
     X.drawLedger(layer, view.ledger);
     return built;
   };
@@ -72,42 +132,58 @@
     plugTimers = [];
     cur.lines.textContent = '';
     cur.say.textContent = '';
+    const parts = views.get('plug').parts.map(([id]) => id);
+    const place = (id, row) => {
+      const n = cur.nodes.get(id);
+      const y = 30 + row * 41;
+      n.g.style.transform = `translateY(${y - n.y0}px)`;
+      n.box = { ...n.box, y };
+    };
     for (const n of cur.nodes.values()) {
       n.g.classList.remove('offline', 'stops', 'degrades', 'keeps', 'dim');
       n.g.querySelector('.tag')?.remove();
     }
     const hit = L.impact[off];
     if (!hit) {
+      parts.forEach(place);
       h('text', { class: 'note', x: 0, y: 636 }, cur.say).textContent = 'Choose a service on the left to take it offline. Choose it again to bring it back.';
       return;
     }
     const src = cur.nodes.get(off);
     src.g.classList.add('offline');
     tag(src, 'OFFLINE');
-    const touched = new Set([off, ...hit.stops, ...hit.degrades, ...hit.keeps]);
-    for (const [id, n] of cur.nodes) n.g.classList.toggle('dim', !touched.has(id));
-    const effects = [...hit.stops.map((id) => [id, 'stops', 'STOPS']), ...hit.degrades.map((id) => [id, 'degrades', 'DEGRADED']), ...hit.keeps.map((id) => [id, 'keeps', 'STILL WORKS'])];
-    effects.forEach(([id, cls, word], i) => {
+    // Affected parts gather at the top: what stops, what suffers, what still works.
+    const groups = [['stops', hit.stops, 'STOPS'], ['degrades', hit.degrades, 'DEGRADED'], ['keeps', hit.keeps, 'STILL WORKS']];
+    const named = groups.flatMap((g) => g[1]);
+    const order = [...named, ...parts.filter((id) => !named.includes(id))];
+    order.forEach(place);
+    for (const id of parts) cur.nodes.get(id).g.classList.toggle('dim', !named.includes(id));
+    for (const [id, n] of cur.nodes) if (!parts.includes(id) && id !== off) n.g.classList.add('dim');
+    let row = 0;
+    const from = [src.box.x + src.box.w, src.box.y + src.box.h / 2];
+    groups.forEach(([cls, ids, word], g) => {
+      const top = 30 + row * 41;
+      const bottom = top + ids.length * 41 - 6;
+      row += ids.length;
       const run = () => {
-        const n = cur.nodes.get(id);
-        if (!n) return;
-        n.g.classList.add(cls);
-        tag(n, word);
-        if (cls === 'keeps') return;
-        const a = [src.box.x + src.box.w, src.box.y + src.box.h / 2];
-        const b = [n.box.x, n.box.y + n.box.h / 2];
-        // Run in the empty middle, then along the gap above the target's row.
-        const lane = n.box.y - 12;
-        const end = n.box.x > 900 ? `H${n.box.x + 40}V${n.box.y}` : `H${n.box.x - 14}V${b[1]}H${b[0]}`;
-        h('path', { class: `spread ${cls}`, d: `M${a}H${500 + i * 14}V${lane}${end}` }, cur.lines);
+        for (const id of ids) { const n = cur.nodes.get(id); n.g.classList.add(cls); tag(n, word); }
+        if (cls === 'keeps' || !ids.length) return;
+        const mid = (top + bottom) / 2;
+        const x = 520 + g * 80;
+        h('path', { class: `spread ${cls}`, d: `M${from}H${x}V${mid}H736` }, cur.lines);
+        h('path', { class: `spread ${cls}`, d: `M748 ${top}H736V${bottom}H748` }, cur.lines);
       };
-      if (state.motion) plugTimers.push(setTimeout(run, 250 + i * 180)); else run();
+      if (state.motion) plugTimers.push(setTimeout(run, 250 + g * 450)); else run();
     });
-    h('text', { class: 'note say-text', x: 0, y: 636 }, cur.say).textContent = `${name(off)} is down. ${el.get(off).onFailure || ''}`;
+    const words = `${name(off)} is down. ${el.get(off).onFailure || ''} ${hit.note || ''}`;
+    X.wrap(h('text', { class: 'say-text', x: 0, y: 628 }, cur.say), words, 1300, 0, 26, 2);
+    const o = $('#outline');
+    o.setAttribute('aria-live', 'polite');
+    html('p', { text: `${words} ${groups.map(([, ids, word]) => ids.map((id) => `${name(id)}: ${word.toLowerCase()}`).join('; ')).join('; ')}` }, o);
   }
   function tag(n, word) {
     n.g.querySelector('.tag')?.remove();
-    h('text', { class: 'tag', x: n.box.x + n.box.w - 10, y: n.box.y + n.box.h / 2 + 4, 'text-anchor': 'end' }, n.g).textContent = word;
+    h('text', { class: 'tag', x: n.box.x + n.box.w - 10, y: n.y0 + n.box.h / 2 + 4, 'text-anchor': 'end' }, n.g).textContent = word;
   }
   // On the plug plate, choosing a service pulls or restores it instead of opening the folio.
   X.onActivate = (id) => {
@@ -115,6 +191,13 @@
     X.go(params().get('off') === id ? { view: 'plug' } : { view: 'plug', off: id });
     return true;
   };
+
+  function footBar(id) {
+    $(`#${id}`)?.remove();
+    const bar = html('p', { id }, null);
+    $('#foot').appendChild(bar);
+    return bar;
+  }
 
   /* ---------- lenses ---------- */
   const kindPlace = (e) => {
@@ -124,7 +207,7 @@
     return null;
   };
   function lensTag(lens, e) {
-    if (lens.all) return lens.all;
+    if (lens.all) return !lens.kinds || lens.kinds.includes(e.kind) ? lens.all : null;
     if (lens.id === 'status') return e.status === 'built' ? 'Built' : e.status[0].toUpperCase() + e.status.slice(1);
     if (lens.id === 'where') return kindPlace(e);
     return Object.entries(lens.tags).find(([, ids]) => ids.includes(e.id))?.[0] || null;
@@ -145,10 +228,16 @@
       const b = t.getBBox();
       g.insertBefore(h('rect', { x: b.x - 5, y: b.y - 2, width: b.width + 10, height: b.height + 4, rx: 2 }), t);
     }
-    const bar = html('p', { id: 'lensbar' }, $('#stage'));
+    const bar = footBar('lensbar');
     html('span', { class: 'caps', text: `Lens · ${lens.name}` }, bar);
     html('span', { text: lens.says }, bar);
-    html('button', { class: 'link', text: 'Remove', on: { click: () => { state.lens = null; X.route(); } } }, bar);
+    html('button', { class: 'link', text: 'Remove', on: { click: () => { state.lens = null; address(null); X.route(); } } }, bar);
+  }
+
+  function address(lens) {
+    const p = params();
+    if (lens) p.set('lens', lens); else p.delete('lens');
+    history.replaceState(null, '', `#${p}`);
   }
 
   /* ---------- trace one action across plates, down to files ---------- */
@@ -173,25 +262,35 @@
         seen.add(eid);
         const li = html('li', {}, list);
         html('p', { text: e.name }, li);
-        for (const ev of e.evidence || []) html('code', { text: `${ev.file} · ${ev.symbol}` }, li);
+        for (const ev of state.plain ? [] : e.evidence || []) html('code', { text: `${ev.file} · ${ev.symbol}` }, li);
         const on = A.views.filter((v) => [v.nodes, v.rows, v.stations, v.screens].some((l) => (l || []).some((n) => n[0] === eid)) || (v.lanes || []).includes(eid));
-        for (const v of on.slice(0, 4)) html('button', { class: 'link', text: v.scope, on: { click: () => { sheet.remove(); X.go({ view: v.id, sel: eid }); } } }, li);
+        for (const v of on) html('button', { class: 'link', text: v.scope, on: { click: () => { sheet.remove(); X.go({ view: v.id, sel: eid }); } } }, li);
       }
     }
   }
 
   /* ---------- set pieces ---------- */
   let ride = 0;
+  let riding = false;
+  function endRide() {
+    ride += 1;
+    if (!riding) return;
+    riding = false;
+    svg.querySelectorAll('.ride').forEach((n) => n.remove());
+    X.emphasise();
+    X.fly(X.home(), 600);
+  }
   function rideRequest(viewId) {
     X.go({ view: viewId });
     const me = ++ride;
+    riding = true;
     setTimeout(() => {
       const cur = X.current();
       const play = views.get(viewId).play || [];
       X.clearPackets();
       let k = 0;
       const hop = () => {
-        if (me !== ride || state.view !== viewId || k >= play.length) { if (me === ride && state.view === viewId) { X.emphasise(); X.fly(X.home(), 900); } return; }
+        if (me !== ride || state.view !== viewId || k >= play.length) { if (me === ride && state.view === viewId) { riding = false; X.emphasise(); X.fly(X.home(), 900); } return; }
         const [edge, text, type] = play[k];
         const r = cur.routes.get(edge);
         k += 1;
@@ -199,12 +298,11 @@
         const rm = X.rel.get(edge);
         X.emphasise([rm.from, rm.to]);
         r.g.classList.add('live');
-        const b = r.path.getBBox();
-        const w = Math.max(760, b.width + 420, (b.height + 260) * (1320 / 656));
-        X.fly([b.x + b.width / 2 - w / 2, b.y + b.height / 2 - (w * 656) / 2640, w, (w * 656) / 1320], 900);
+        X.fly(X.focusBox([rm.from, rm.to], [edge]), 900);
         const g = h('g', { class: `packet ride t-${type || r.type}` }, cur.layer);
         h('path', { d: X.SHAPES[type || r.type] || X.SHAPES.request }, g);
-        h('text', { y: -14, 'text-anchor': 'middle' }, g).textContent = `${k}. ${text || ''}`;
+        h('circle', { class: 'disc', cy: 21, r: 10 }, g);
+        h('text', { y: 25, 'text-anchor': 'middle' }, g).textContent = k;
         const len = r.path.getTotalLength();
         const t0 = performance.now();
         const move = (now) => {
@@ -219,26 +317,41 @@
       hop();
     }, 500);
   }
+  let built = 0;
   function assemble(viewId) {
     X.go({ view: viewId });
+    clearTimeout(built);
     setTimeout(() => {
-      const layer = X.current().layer;
-      layer.classList.remove('plate-enter', 'assemble');
+      const cur = X.current();
+      X.clearPackets();
+      const after = cur.nodes.size * 260 + 300;
+      let k = 0;
+      for (const r of cur.routes.values()) {
+        const line = r.g.querySelector('path.line');
+        r.g.style.setProperty('--d', `${after + k * 220}ms`);
+        line.style.setProperty('--len', line.getTotalLength());
+        k += 1;
+      }
+      cur.layer.classList.remove('plate-enter', 'assemble');
       void svg.getBoundingClientRect();
-      layer.classList.add('assemble');
+      cur.layer.classList.add('assemble');
+      built = setTimeout(() => { cur.layer.classList.remove('assemble'); if (state.view === viewId && !state.story) X.route(); }, after + k * 220 + 1000);
     }, 60);
   }
   let orderTimer = 0;
   function orderPlate() {
     const cur = X.current();
     const ledger = cur.layer.querySelector('.ledger');
-    let bar = $('#orderbar');
-    bar?.remove();
     clearTimeout(orderTimer);
-    bar = html('p', { id: 'orderbar' }, $('#stage'));
+    const bar = footBar('orderbar');
     const set = (up) => {
-      ledger.setAttribute('data-screen', up ? 'explained' : 'ranked');
-      cur.nodes.get('ext.gemini').g.classList.toggle('offline', !up);
+      clearTimeout(orderTimer);
+      ledger.setAttribute('data-screen', up ? 'explained' : 'failed');
+      const gemini = cur.nodes.get('ext.gemini');
+      gemini.g.classList.toggle('offline', !up);
+      gemini.g.querySelector('.tag')?.remove();
+      if (!up) h('text', { class: 'tag', x: gemini.box.x + gemini.box.w - 12, y: gemini.box.y + 22, 'text-anchor': 'end' }, gemini.g).textContent = 'OFFLINE';
+      cur.layer.querySelector('.order-why').classList.toggle('broken', !up);
       for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.up === String(up)));
     };
     for (const [up, text] of [[true, 'Model answers'], [false, 'Model fails']]) html('button', { class: 'link', text, 'data-up': String(up), on: { click: () => set(up) } }, bar);
@@ -262,24 +375,32 @@
   let idle = 0;
   const tour = () => A.views.filter((v) => v.play && !v.internal).map((v) => v.id);
   function stopGallery() { clearInterval(gallery); gallery = 0; document.body.classList.remove('gallery'); }
+  // Moves replace the address, so Back still leads where the reader was.
+  const show = (view) => { history.replaceState(null, '', `#view=${view}`); X.route(); };
   function startGallery() {
     stopGallery();
     const list = tour();
     if (!list.length || state.story || !state.motion) return;
     let k = 0;
+    $('.sheet')?.remove();
     document.body.classList.add('gallery');
-    X.go({ view: list[0] });
-    gallery = setInterval(() => { k = (k + 1) % list.length; X.go({ view: list[k] }); }, 9000);
+    show(list[0]);
+    gallery = setInterval(() => { k = (k + 1) % list.length; show(list[k]); }, 9000);
+  }
+  // By itself it starts only from the cover or the map, with nothing open.
+  const resting = () => ['', 'view=containers'].includes(location.hash.slice(1)) && !$('.sheet') && $('#search').hidden;
+  function wait() {
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (resting()) startGallery(); }, 120000);
   }
   function touched() {
     stopGallery();
-    ride += 1;
-    clearTimeout(idle);
-    idle = setTimeout(startGallery, 120000);
+    endRide();
+    wait();
   }
-  // Moving between places is not idling either; the gallery's own moves do not count.
-  addEventListener('hashchange', () => { if (!gallery) { clearTimeout(idle); idle = setTimeout(startGallery, 120000); } });
   for (const ev of ['keydown', 'pointerdown', 'wheel']) addEventListener(ev, touched, { capture: true, passive: true });
+  addEventListener('pointermove', () => { if (gallery) stopGallery(); wait(); }, { passive: true });
+  addEventListener('popstate', stopGallery);
 
   /* ---------- you are here ---------- */
   const inset = h('svg', { id: 'inset', 'aria-hidden': 'true' }, null);
@@ -296,14 +417,14 @@
   }).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
 
   /* ---------- export the current plate ---------- */
-  const STYLE = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'paint-order', 'display'];
+  const STYLE = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'paint-order', 'display', 'transform'];
   function plateSVG() {
     const copy = svg.cloneNode(true);
     const src = [svg, ...svg.querySelectorAll('*')];
     const dst = [copy, ...copy.querySelectorAll('*')];
     src.forEach((n, i) => {
       const s = getComputedStyle(n);
-      dst[i].setAttribute('style', STYLE.map((p) => `${p}:${s.getPropertyValue(p)}`).join(';'));
+      dst[i].setAttribute('style', STYLE.filter((p) => p !== 'transform' || s.getPropertyValue(p) !== 'none').map((p) => `${p}:${s.getPropertyValue(p)}`).join(';'));
     });
     const [x, y, w, hh] = svg.getAttribute('viewBox').split(' ').map(Number);
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -351,7 +472,7 @@
     };
     group('Set pieces', pieces);
     group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (state.story || !params().has('view')) X.go({ view: 'containers' }); else X.route(); }]));
-    group('More', [['Trace an action', 'One action across every plate, down to the files', () => trace()], ['Gallery', 'Perform the living plates on a loop (G)', startGallery], ['Save plate as SVG', '', saveSVG], ['Save plate as PNG', '', savePNG]]);
+    group('More', [['Trace an action', A.edition === 'shareable' ? 'One action across the plates that draw it' : 'One action across the plates that draw it, down to the files', () => trace()], ['Gallery', 'Perform the living plates on a loop (G)', startGallery], ['Save plate as SVG', '', saveSVG], ['Save plate as PNG', '', savePNG]]);
   }
   $('#more').addEventListener('click', tools);
   addEventListener('keydown', (ev) => {
@@ -362,12 +483,15 @@
     else if (k === 'i') X.go({ view: 'plug' });
     else if (k === 'x') X.go(state.view === 'exploded' && params().get('flat') !== '1' ? { view: 'exploded', flat: 1 } : { view: 'exploded' });
   });
-  svg.addEventListener('pointermove', (ev) => {
-    if (state.view !== 'exploded' || !state.motion || params().get('flat') === '1') return;
-    const r = svg.getBoundingClientRect();
-    const dx = (ev.clientX - r.left) / r.width - 0.5;
-    X.current().floors.forEach((f, i) => f.setAttribute('transform', `translate(${(dx * (i - 1.5) * 10).toFixed(1)} 0)`));
-  });
+  new MutationObserver((changes) => {
+    for (const n of changes.flatMap((c) => [...c.addedNodes])) {
+      if (!n.classList?.contains('sheet')) continue;
+      const before = document.activeElement;
+      const close = html('button', { class: 'link close', text: 'Close', on: { click: () => { n.remove(); before?.focus?.(); } } }, null);
+      n.prepend(close);
+      close.focus();
+    }
+  }).observe(document.body, { childList: true });
 
   /* ---------- after every change of place ---------- */
   addEventListener('atlas:shown', () => {
@@ -376,15 +500,30 @@
     if (!state.story && state.view === 'plug') plug();
     if (!state.story && state.view === 'order') orderPlate();
     if (!state.story && state.view === 'exploded') exploded();
+    if (params().has('lens')) state.lens = params().get('lens');
+    else if (state.lens && params().has('view')) address(state.lens);
     applyLens();
   });
+  let lifting = 0;
   function exploded() {
-    let bar = $('#orderbar');
-    bar = html('p', { id: 'orderbar' }, $('#stage'));
+    const cur = X.current();
     const flat = params().get('flat') === '1';
+    const bar = footBar('orderbar');
     html('button', { class: 'link', text: flat ? 'Lift apart' : 'Fold flat', on: { click: () => X.go(flat ? { view: 'exploded' } : { view: 'exploded', flat: 1 }) } }, bar);
+    const to = flat ? 0 : 1;
+    const from = cur.at;
+    const me = ++lifting;
+    const start = performance.now();
+    const step = (now) => {
+      if (me !== lifting || X.current() !== cur) return;
+      const k = state.motion ? Math.min(1, (now - start) / 700) : 1;
+      cur.at = from + (to - from) * (1 - (1 - k) ** 3);
+      cur.draw(cur.at);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   setInterval(() => X.speaker(), 1000);
-  idle = setTimeout(startGallery, 120000);
+  wait();
   X.tools = { trace, rideRequest, assemble, startGallery, stopGallery, plateSVG };
 })();

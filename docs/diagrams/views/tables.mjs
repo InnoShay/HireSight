@@ -6,6 +6,8 @@ const groups = facts.groups || facts;
 
 const table = (id, group, plate, scope, title, question, columns) => ({
   id, plate, scope, type: 'table', title, question, columns,
+  // These list open gaps, so they are left out of the edition for outsiders.
+  internal: ['operations', 'quality', 'claims'].includes(id),
   rows: groups[group].map((r) => [r.ref || '', ...r.cells]),
 });
 

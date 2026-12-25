@@ -397,7 +397,7 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 ## The Atlas: a map of this project
 
-`docs/diagrams/index.html` is a self-contained, offline map of the product: open it in a browser and press **Begin the tour**, or **Explore the map**. Arrow keys drive a story, `Ctrl/Cmd+K` searches, `?` lists the keys. `shareable.html` is the same without file paths.
+`docs/diagrams/index.html` is a self-contained, offline map of the product: open it in a browser and press **Begin the tour**, or **Explore the map**. Arrow keys drive a story, `Ctrl/Cmd+K` searches, `?` lists the keys. Press `L` for lenses, set pieces and trace, `I` to pull the plug, `X` for the exploded view, `G` for the gallery. `shareable.html` is for outsiders: no file paths and no internal plates, lens or engineer story.
 
 Rebuild and check it after changing the product:
 

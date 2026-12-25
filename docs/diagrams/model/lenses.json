@@ -11,11 +11,48 @@
    "says": "In the browser, on the product’s server, or at an outside service."
   },
   {
+   "id": "trust",
+   "name": "Trust",
+   "says": "Which screens need sign-in, and which services belong to other companies.",
+   "tags": {
+    "Needs sign-in": [
+     "page.dashboard",
+     "page.results",
+     "page.history",
+     "page.analytics",
+     "page.admin",
+     "page.settings",
+     "page.help"
+    ],
+    "Open to anyone": [
+     "page.landing",
+     "page.login",
+     "page.contact",
+     "page.terms",
+     "page.privacy"
+    ],
+    "Outside party": [
+     "ext.fireauth",
+     "ext.firestore",
+     "ext.gemini",
+     "ext.usehost",
+     "ext.gmail",
+     "ext.web3forms",
+     "ext.watson",
+     "ext.vercel",
+     "store.users",
+     "store.history"
+    ]
+   }
+  },
+  {
    "id": "resume",
    "name": "Resume data",
    "says": "What holds or receives resume text, and what only sees names or scores.",
    "tags": {
     "Resume text": [
+     "app.web",
+     "app.server",
      "page.dashboard",
      "api.upload",
      "api.quickrank",
@@ -23,16 +60,19 @@
      "rule.duplicate",
      "store.session",
      "page.results",
+     "page.history",
+     "page.analytics",
+     "page.admin",
+     "page.settings",
      "api.analysis",
      "api.analyze",
      "ext.gemini",
-     "store.history"
+     "store.history",
+     "ext.firestore"
     ],
     "Names, scores": [
      "api.notify",
-     "ext.gmail",
-     "page.history",
-     "page.analytics"
+     "ext.gmail"
     ]
    }
   },
@@ -40,7 +80,14 @@
    "id": "tests",
    "name": "Test coverage",
    "says": "The repository has no automated tests, so nothing here is covered.",
-   "all": "No tests"
+   "all": "No tests",
+   "internal": true,
+   "kinds": [
+    "page",
+    "component",
+    "endpoint",
+    "rule"
+   ]
   },
   {
    "id": "cost",
@@ -56,21 +103,29 @@
     "Server time": [
      "api.quickrank",
      "api.upload"
+    ],
+    "Grows with runs": [
+     "ext.firestore",
+     "store.history"
+    ],
+    "Fetched each time": [
+     "ext.usehost"
     ]
    }
   }
  ],
  "impact": {
   "ext.gemini": {
-   "stops": [],
-   "degrades": [
+   "stops": [
     "api.analysis",
-    "api.optimize",
+    "api.optimize"
+   ],
+   "degrades": [
+    "page.results",
     "api.analyze"
    ],
    "keeps": [
     "api.quickrank",
-    "page.results",
     "page.history"
    ]
   },
@@ -93,16 +148,18 @@
    "keeps": [
     "page.landing",
     "page.contact"
-   ]
+   ],
+   "note": "Screens behind sign-in need a session, so new visitors cannot reach them."
   },
   "ext.firestore": {
    "stops": [
+    "page.history",
+    "page.analytics",
     "api.notify"
    ],
    "degrades": [
-    "page.history",
-    "page.analytics",
-    "page.results"
+    "page.results",
+    "page.login"
    ],
    "keeps": [
     "api.quickrank"
