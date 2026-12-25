@@ -1,0 +1,161 @@
+{
+ "lenses": [
+  {
+   "id": "status",
+   "name": "Status",
+   "says": "What is built, and what is only partly there."
+  },
+  {
+   "id": "where",
+   "name": "Where it runs",
+   "says": "In the browser, on the product’s server, or at an outside service."
+  },
+  {
+   "id": "resume",
+   "name": "Resume data",
+   "says": "What holds or receives resume text, and what only sees names or scores.",
+   "tags": {
+    "Resume text": [
+     "page.dashboard",
+     "api.upload",
+     "api.quickrank",
+     "rule.similarity",
+     "rule.duplicate",
+     "store.session",
+     "page.results",
+     "api.analysis",
+     "api.analyze",
+     "ext.gemini",
+     "store.history"
+    ],
+    "Names, scores": [
+     "api.notify",
+     "ext.gmail",
+     "page.history",
+     "page.analytics"
+    ]
+   }
+  },
+  {
+   "id": "tests",
+   "name": "Test coverage",
+   "says": "The repository has no automated tests, so nothing here is covered.",
+   "all": "No tests"
+  },
+  {
+   "id": "cost",
+   "name": "Cost drivers",
+   "says": "What grows with use. No prices or volumes are known.",
+   "tags": {
+    "Model calls": [
+     "ext.gemini",
+     "api.analysis",
+     "api.optimize",
+     "api.analyze"
+    ],
+    "Server time": [
+     "api.quickrank",
+     "api.upload"
+    ]
+   }
+  }
+ ],
+ "impact": {
+  "ext.gemini": {
+   "stops": [],
+   "degrades": [
+    "api.analysis",
+    "api.optimize",
+    "api.analyze"
+   ],
+   "keeps": [
+    "api.quickrank",
+    "page.results",
+    "page.history"
+   ]
+  },
+  "ext.usehost": {
+   "stops": [
+    "api.quickrank",
+    "api.analyze"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.upload",
+    "page.history"
+   ]
+  },
+  "ext.fireauth": {
+   "stops": [
+    "page.login"
+   ],
+   "degrades": [],
+   "keeps": [
+    "page.landing",
+    "page.contact"
+   ]
+  },
+  "ext.firestore": {
+   "stops": [
+    "api.notify"
+   ],
+   "degrades": [
+    "page.history",
+    "page.analytics",
+    "page.results"
+   ],
+   "keeps": [
+    "api.quickrank"
+   ]
+  },
+  "ext.gmail": {
+   "stops": [
+    "api.notify"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank",
+    "page.results"
+   ]
+  },
+  "ext.web3forms": {
+   "stops": [
+    "page.contact"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank"
+   ]
+  },
+  "ext.watson": {
+   "stops": [
+    "ui.chat"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank",
+    "page.results"
+   ]
+  },
+  "ext.vercel": {
+   "stops": [
+    "page.landing",
+    "page.login",
+    "page.dashboard",
+    "page.results",
+    "page.history",
+    "page.analytics",
+    "page.contact",
+    "ui.chat",
+    "api.upload",
+    "api.quickrank",
+    "api.analysis",
+    "api.optimize",
+    "api.analyze",
+    "api.notify"
+   ],
+   "degrades": [],
+   "keeps": []
+  }
+ }
+}

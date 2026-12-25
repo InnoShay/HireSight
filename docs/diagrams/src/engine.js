@@ -328,8 +328,8 @@
         wrap(h('text', { class: 'note', x, y: 412, 'text-anchor': 'middle' }, g), rub, gap - 34, x, 20, 4);
         nodes.set(id, { g, box: { x: i * gap, y: 160, w: gap, h: 300 }, e: el.get(id) });
       });
-      h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = 'WHAT THE RECRUITER DOES';
-      h('text', { class: 'th', x: 0, y: 372 }, layer).textContent = 'WHERE IT RUBS';
+      h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = view.headings?.[0] || 'WHAT THE RECRUITER DOES';
+      h('text', { class: 'th', x: 0, y: 372 }, layer).textContent = view.headings?.[1] || 'WHERE IT RUBS';
       return { nodes, routes: new Map() };
     },
 
@@ -505,11 +505,12 @@
 
   function show(id, { from = null, enter = true } = {}) {
     const view = views.get(id) || A.views[0];
-    const changed = state.view !== view.id || !current;
+    const key = `${view.id} ${new URLSearchParams(location.hash.slice(1)).get('flat') || ''}`;
+    const changed = state.view !== view.id || !current || current.key !== key;
     if (changed) {
       svg.textContent = '';
       const layer = h('g', { class: enter && state.motion ? 'plate-enter' : '' }, svg);
-      current = { layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
+      current = { key, layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
       state.view = view.id;
       const start = from ? [660 - 660 * 1.35, 320 - 320 * 1.35, 1320 * 1.35, 656 * 1.35] : home();
       setBox(start);
@@ -592,6 +593,7 @@
     const on = A.views.filter((v) => v.id !== state.view && (v.nodes || v.rows || []).some((n) => n[0] === id));
     if (on.length) row('Related plates', (d) => { for (const v of on) html('button', { class: 'link', text: v.scope, on: { click: () => go({ view: v.id }) } }, d); });
     if (e.evidence?.length && !state.plain) row('Evidence', (d) => { for (const ev of e.evidence) html('code', { text: `${ev.file} · ${ev.symbol}` }, d); });
+    if (A.lenses?.impact[id]) html('button', { class: 'link', text: 'Take it offline', on: { click: () => go({ view: 'plug', off: id }) } }, box).style.marginTop = '20px';
     if (A.meta.stale.includes(id)) row('Out of date', (d) => d.append('The evidence file changed after this was verified.'));
   }
 
@@ -700,6 +702,7 @@
     const p = new URLSearchParams(location.hash.slice(1));
     const sheet = $('.sheet');
     if (sheet) sheet.remove();
+    queueMicrotask(() => dispatchEvent(new Event('atlas:shown')));
     if (p.has('story') && stories.has(p.get('story'))) {
       cover(false);
       state.story = p.get('story');
@@ -904,7 +907,7 @@
     const sheet = html('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Keys' }, document.body);
     html('h2', { text: 'Keys' }, sheet);
     const dl = html('dl', {}, sheet);
-    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['?', 'This help']]) {
+    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['L', 'Lenses, set pieces, trace, export'], ['I', 'Pull the plug'], ['X', 'Exploded view, lift or fold'], ['G', 'Gallery'], ['?', 'This help']]) {
       html('dt', { class: 'caps', text: k }, dl);
       html('dd', { text: v }, dl);
     }
@@ -944,6 +947,7 @@
 
   function activate(id) {
     if (!id || state.story) return;
+    if (window.atlas.onActivate?.(id)) return;
     if (!dive(id)) go({ view: state.view, sel: id });
   }
 
@@ -1051,5 +1055,5 @@
   document.body.classList.toggle('still', !state.motion);
   $('#verified').textContent = `Verified against commit ${A.meta.commit} on ${A.meta.verified}${A.meta.stale.length ? ` · ${A.meta.stale.length} items out of date` : ''}`;
   document.fonts.ready.then(() => { drawCover(); route(); requestAnimationFrame(loop); document.body.dataset.ready = '1'; });
-  window.atlas = { go, state };
+  window.atlas = { go, state, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
 })();

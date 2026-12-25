@@ -9,8 +9,14 @@
 
 - M4: all 32 public plates; every modelled item is on one (`build --complete`).
 
+## Done in M5
+- Lenses (status, where it runs, resume data, test coverage, cost), pull the plug, trace, exploded view, set pieces (heartbeat, ride the request, assembly, one resume, the order holds), gallery, you-are-here inset, SVG/PNG export in the page, `npm run export` (SVG, PNG, PDF, filmstrips, video), README section, CLAUDE.md rule, launch entry.
+
 ## Next
-- M5: lenses, impact, trace, speaker view, exports, set pieces.
+- M5 proof: blind-reader test, two hostile reviews, merge.
+
+## Skipped, with reason
+- Ownership lens: no owners are declared anywhere. Time-lapse: the history shows file updates, not architecture growing. Sound: optional, not built. CI staleness check: proposed only; the repository has no CI.
 
 ## Run
 - `cd docs/diagrams && npm ci && npm run atlas` (inventory, model check, build, browser test).
