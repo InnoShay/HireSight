@@ -1,6 +1,6 @@
 # HireSight audit (public-safe)
 
-Audited: default branch at `3ac59a5` (product code unchanged since). No other branches exist. Verified 2026-12-25.
+Audited: default branch at `3ac59a5` (product code unchanged since). No other product branches exist. Verified 2026-12-25.
 Evidence for every component, store, endpoint, screen and route is in `model/elements.json` and `model/relations.json`; `node tools/check-model.mjs` reconciles them with `tools/inventory.mjs`.
 
 ## The product in plain words
