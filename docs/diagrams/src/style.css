@@ -65,7 +65,7 @@ svg text{font-family:var(--sans);fill:var(--text)}
 .stepno circle{fill:var(--canvas);stroke:var(--rule)}.stepno text{font-size:14px;text-anchor:middle}
 .row rect.hit{fill:transparent}.row:hover rect.hit,.row.focus rect.hit{fill:var(--surface)}
 .row line{stroke:var(--hairline)}.row text{font-size:14px}.row text.first{font-weight:600}
-.th{font-size:13px;letter-spacing:.14em;fill:var(--muted)}
+.note{font-size:13px;fill:var(--muted)}.th{font-size:13px;letter-spacing:.14em;fill:var(--muted)}
 .mark-built{fill:var(--text)}
 .plate-enter .node,.plate-enter .route,.plate-enter .zone,.plate-enter .row{animation:rise .6s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
@@ -105,11 +105,11 @@ body.story #bar,body.story #hints,body.story .q{display:none}
 body.story #head{padding-top:26px}
 body.story #foot{min-height:120px}
 body.story #legend{display:none}
-body.story .route text{font-size:17px}
+body.story .route text{font-size:17px}body.story .ledger .th{font-size:15px;letter-spacing:.08em}
 body.story .node .name{font-size:18px}body.story .node .sub,body.story .node .item,body.story .note,body.story .ledger text:not(.th){font-size:17px}
 body.story .dim{opacity:.6}
 #legend svg.route{width:52px}#legend .route path.line{fill:none;stroke:var(--rule);stroke-width:1.5}
-.route.write path.line{stroke-width:3}#legend .route.write path.line{stroke-width:3}
+.route.write path.line,#legend .route.write path.line{stroke-width:2.25}
 #legend .route.response path.line{stroke-dasharray:11 5}#legend .route.event path.line{stroke-dasharray:1.5 5}#legend .route.error path.line{stroke-dasharray:8 8}
 #chapter{position:absolute;inset:0;background:var(--canvas);display:flex;flex-direction:column;justify-content:center;padding-left:8%;z-index:5;animation:fade .6s}
 @keyframes fade{from{opacity:0}}
@@ -136,5 +136,5 @@ body.still *{animation:none!important;transition:none!important}
 #plate.far .far-only{opacity:1}#plate.far .list{opacity:0}
 .slip{transform:translateY(var(--r))}
 .ledger[data-screen='arrival'] .slip{transform:translateY(var(--a))}
-.ledger .fn{font:13px var(--mono)}body.story .ledger .fn{font-size:16px}.ledger .dup{opacity:0}.ledger[data-screen='duplicate'] .twinbase{opacity:0}.ledger[data-screen='duplicate'] .dup{opacity:1}.ledger[data-screen='duplicate'] .why,.ledger[data-screen='arrival'] .rank,.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
+.ledger .fn{font:13px var(--mono)}body.story .ledger .fn{font-size:16px}.ledger .dup{opacity:0}.ledger[data-screen='duplicate'] .dup{opacity:1}.ledger[data-screen='duplicate'] .why,.ledger[data-screen='arrival'] .rank,.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
 .ledger text{transition:opacity .5s}

@@ -219,7 +219,8 @@
   }
 
   /* The motif: a ranking ledger. Names and figures are illustrative. */
-  const SLIPS = [['resume_c.pdf', 61, 'Gap: cloud', 2], ['resume_a.pdf', 82, 'Matched: Python', 0], ['resume_d.pdf', 48, 'Gap: testing', 3], ['resume_b.pdf', 74, 'Matched: SQL', 1]];
+  // b repeats c's text: same score, and the later arrival is the one flagged.
+  const SLIPS = [['resume_c.pdf', 74, 'Matched: SQL', 1], ['resume_a.pdf', 82, 'Matched: Python', 0], ['resume_d.pdf', 48, 'Gap: testing', 3], ['resume_b.pdf', 74, 'Matched: SQL', 2]];
   function drawLedger(layer, { x, y, w }) {
     const g = h('g', { class: 'ledger', 'data-screen': 'explained' }, layer);
     h('text', { class: 'th', x, y: y - 14 }, g).textContent = 'THE LEDGER · ILLUSTRATIVE';
@@ -228,10 +229,9 @@
     SLIPS.forEach(([file, score, why, rank], arrival) => {
       const s = h('g', { class: 'slip', style: `--a:${y + arrival * 62}px;--r:${y + rank * 62}px` }, g);
       h('text', { class: 'fn', x: x + 34, y: 27 }, s).textContent = file;
-      h('text', { class: rank === 2 ? 'score twinbase' : 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
-      if (rank === 2) h('text', { class: 'dup score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = '74%';
+      h('text', { class: 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
       h('text', { class: 'why sub', x: x + 34, y: 47 }, s).textContent = why;
-      if (rank === 1) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
+      if (rank === 2) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
     });
   }
   const setScreen = (mode) => current.layer.querySelector('.ledger')?.setAttribute('data-screen', mode);
@@ -257,7 +257,7 @@
       });
       if (view.ledger) drawLedger(layer, view.ledger);
       (view.notes || []).forEach(([text, x, y, w]) => {
-        const t = h('text', { class: 'sub', x, y, style: 'font-size:13px;fill:var(--muted)' }, layer);
+        const t = h('text', { class: 'note', x, y }, layer);
         wrap(t, text, w, x, 18, 5);
       });
       return { nodes, routes };
@@ -801,9 +801,9 @@
     const slips = [3, 0, 5, 1, 4, 2].map((rank, arrival) => {
       const g = h('g', { class: 'slip', style: `transform:translateY(${50 + arrival * 60}px)` }, art);
       h('rect', { x: 80, y: 0, width: 440, height: 44, rx: 2, style: 'fill:var(--surface);stroke:var(--rule)' }, g);
-      h('text', { x: 100, y: 27, style: 'font:14px var(--mono)' }, g).textContent = `resume_${'abcdef'[rank]}.pdf`;
+      h('text', { x: 100, y: 27, style: 'font:14px var(--mono)' }, g).textContent = `resume_${'acbdef'[rank]}.pdf`;
       h('path', { d: `M270 22h${170 - rank * 22}`, style: `stroke:${rank === 0 ? 'var(--accent)' : 'var(--rule)'};stroke-width:3;fill:none` }, g);
-      h('text', { x: 504, y: 27, 'text-anchor': 'end', style: 'font:600 14px var(--sans)' }, g).textContent = `${[82, 74, 61, 48, 39, 27][rank]}%`;
+      h('text', { x: 504, y: 27, 'text-anchor': 'end', style: 'font:600 14px var(--sans)' }, g).textContent = `${[82, 74, 74, 48, 39, 27][rank]}%`;
       return { g, rank };
     });
     h('text', { x: 520, y: 446, 'text-anchor': 'end', style: 'font:500 12px var(--sans);letter-spacing:.14em;fill:var(--muted)' }, art).textContent = 'ILLUSTRATIVE';
