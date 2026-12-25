@@ -230,7 +230,7 @@
    "name": "Admin panel",
    "tech": "/admin",
    "does": "Shows this account's totals. Team and API tabs are placeholders and the percentage changes are fixed text.",
-   "plain": "Shows this account's totals. Team and API tabs are placeholders and the percentage changes are fixed text.",
+   "plain": "Totals for the signed-in account, with team and API areas still to come.",
    "status": "partial",
    "evidence": [
     {
@@ -266,7 +266,7 @@
    "name": "Help",
    "tech": "/help",
    "does": "Getting-started text, questions, contact details and a list of keyboard shortcuts that no code handles.",
-   "plain": "Getting-started text, questions, contact details and a list of keyboard shortcuts that no code handles.",
+   "plain": "Getting-started text, questions and contact details.",
    "status": "partial",
    "evidence": [
     {
@@ -392,7 +392,7 @@
    "name": "Sign-in transition",
    "tech": "",
    "does": "A timed animation after sign-in. Its progress is not tied to real work.",
-   "plain": "A timed animation after sign-in. Its progress is not tied to real work.",
+   "plain": "A short animation after sign-in.",
    "status": "built",
    "evidence": [
     {
@@ -570,7 +570,7 @@
    "name": "POST /api/analyze-resumes",
    "tech": "Next.js route handler",
    "does": "A one-call version: similarity, model analysis and an experience bonus. No screen calls it.",
-   "plain": "A one-call version: similarity, model analysis and an experience bonus. No screen calls it.",
+   "plain": "A one-call version of ranking and explanation.",
    "status": "partial",
    "evidence": [
     {
@@ -667,7 +667,7 @@
    "name": "Key rotation",
    "tech": "lib/apiKeyManager.js",
    "does": "Takes the next of up to seven Gemini keys in turn. The counter lives in one server instance. No retry on failure.",
-   "plain": "Takes the next of up to seven Gemini keys in turn. The counter lives in one server instance. No retry on failure.",
+   "plain": "Takes turns between the configured model keys.",
    "status": "built",
    "evidence": [
     {
@@ -1043,7 +1043,8 @@
     "dep:multer",
     "dep:form-data",
     "dep:dotenv"
-   ]
+   ],
+   "audience": "internal"
   },
   {
    "id": "debt.emailcopy",
@@ -1059,7 +1060,8 @@
      "symbol": "sendRankingEmail"
     }
    ],
-   "covers": []
+   "covers": [],
+   "audience": "internal"
   },
   {
    "id": "gap.tests",
@@ -1075,7 +1077,8 @@
      "symbol": "\"scripts\""
     }
    ],
-   "covers": []
+   "covers": [],
+   "audience": "internal"
   },
   {
    "id": "gap.ci",
@@ -1089,6 +1092,171 @@
     {
      "file": "package.json",
      "symbol": "\"lint\""
+    }
+   ],
+   "covers": [],
+   "audience": "internal"
+  },
+  {
+   "id": "system.repo",
+   "kind": "system",
+   "name": "Repository, main branch",
+   "tech": "GitHub",
+   "does": "The source on GitHub. Its default branch is what gets deployed.",
+   "plain": "The source on GitHub. Its default branch is what gets deployed.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "README.md",
+     "symbol": "git clone"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "record.candidate",
+   "kind": "record",
+   "name": "Ranked candidate",
+   "tech": "",
+   "does": "One entry per resume inside a saved run: id, file name, score, duplicate flag, text excerpt, explanation.",
+   "plain": "One entry per resume inside a saved run: id, file name, score, duplicate flag, text excerpt, explanation.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "isDuplicate: r.isDuplicate"
+    },
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "candidates: rankedCandidates"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "record.analysis",
+   "kind": "record",
+   "name": "Job analysis",
+   "tech": "",
+   "does": "Must-have, good-to-have and soft skills, years required and a job title, written by the model.",
+   "plain": "Must-have, good-to-have and soft skills, years required and a job title, written by the model.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "must_have_skills"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.file.uploading",
+   "kind": "state",
+   "name": "Uploading",
+   "tech": "",
+   "does": "The file is on its way to the server.",
+   "plain": "The file is on its way to the server.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "status: \"uploading\""
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.file.done",
+   "kind": "state",
+   "name": "Ready",
+   "tech": "",
+   "does": "Text and id are held in the dashboard.",
+   "plain": "Text and id are held in the dashboard.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "status: \"done\""
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.file.error",
+   "kind": "state",
+   "name": "Error",
+   "tech": "",
+   "does": "The upload or parse failed for this file.",
+   "plain": "The upload or parse failed for this file.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "status: \"error\""
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.run.ranked",
+   "kind": "state",
+   "name": "Ranked",
+   "tech": "",
+   "does": "Order shown; explanations pending.",
+   "plain": "Order shown; explanations pending.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "needsAiAnalysis: true"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.run.explaining",
+   "kind": "state",
+   "name": "Explaining",
+   "tech": "",
+   "does": "Waiting for the model.",
+   "plain": "Waiting for the model.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "setAiLoading(true)"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.run.complete",
+   "kind": "state",
+   "name": "Complete",
+   "tech": "",
+   "does": "Explanations merged; run saved.",
+   "plain": "Explanations merged; run saved.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "needsAiAnalysis: false"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "state.run.basic",
+   "kind": "state",
+   "name": "Basic mode",
+   "tech": "",
+   "does": "The request failed. Order shown with placeholder text; nothing saved.",
+   "plain": "The request failed. Order shown with placeholder text; nothing saved.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "Basic mode"
     }
    ],
    "covers": []

@@ -3,18 +3,20 @@
 ## Done
 - M0: setup.
 - M1: audit, inventory script, model, checklist, story scripts.
+- M2: signature, design system, build, browser tests, slice (cover, map, server-route dive, heartbeat plate, ranking story).
 
 ## Next
-- M2: signature, design system, one vertical slice (cover, map, one dive, one living plate, one 5-step story).
-- Check that Atlas files do not change the product's CSS or lint results.
+- M3: essential plates, grand tour, core flow stories.
 
-## Check
-- `node docs/diagrams/tools/inventory.mjs` then `node docs/diagrams/tools/check-model.mjs`
+## Run
+- `cd docs/diagrams && npm ci && npm run atlas` (inventory, model check, build, browser test).
+- Open `docs/diagrams/index.html` (repository edition) or `shareable.html`.
+- `npm run build -- --verify` records evidence hashes after re-checking changed files.
 
 ## Decisions
-- Atlas files live only under `docs/diagrams/`, with their own dependencies.
-- The specification is `docs/diagrams/BRIEF.md`.
-- Stories name plates by the ids in `CHECKLIST.md`; plates are built from M2.
+- Atlas files live only under `docs/diagrams/`, with their own dependencies. That folder is ignored so Tailwind skips it: add new files with `git add -f`.
+- Plates are hand-placed on a 1320 x 640 sheet (`views/`). No layout library.
+- Two committed editions; the internal edition is built elsewhere with `--overlay`.
 
 ## Assumptions
 - `hiresight.innoshay.com` is the canonical site.

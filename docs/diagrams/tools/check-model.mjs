@@ -28,6 +28,14 @@ for (const e of [...elements, ...relations]) {
   }
 }
 const nodes = new Set(elements.map((e) => e.id));
+for (const [group, rows] of Object.entries(load('model/facts.json'))) {
+  for (const [i, row] of rows.entries()) {
+    if (row.ref && !nodes.has(row.ref)) errors.push(`facts ${group} ${i + 1}: unknown element ${row.ref}`);
+    for (const { file, symbol } of row.evidence) {
+      if (!existsSync(join(root, file)) || !readFileSync(join(root, file), 'utf8').includes(symbol)) errors.push(`facts ${group} ${i + 1}: "${symbol}" not found in ${file}`);
+    }
+  }
+}
 for (const r of relations) for (const end of [r.from, r.to]) if (!nodes.has(end)) errors.push(`${r.id}: unknown end ${end}`);
 
 const found = scan();

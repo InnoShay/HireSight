@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HireSight Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%230C0B0A'/%3E%3Cpath d='M7 9h18M7 16h13M7 23h8' stroke='%23A3A6D4' stroke-width='2'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <button class="mark" id="home" aria-label="Cover">H</button>
+    <nav id="crumbs" aria-label="Breadcrumbs"></nav>
+    <button class="link" id="tour">Tour</button>
+    <button class="link" id="plates">Plates</button>
+    <button class="link" id="find" aria-label="Search">Search</button>
+    <button class="link" id="depth" aria-label="Depth">Engineer</button>
+    <button class="link" id="theme">Theme</button>
+  </header>
+  <section id="head">
+    <p class="caps" id="plate-no"></p>
+    <h1 id="title"></h1>
+    <p class="q" id="question"></p>
+  </section>
+  <main id="stage"><svg id="plate" viewBox="0 -8 1320 656" preserveAspectRatio="xMidYMid meet" aria-label="Diagram"></svg><div id="outline"></div></main>
+  <footer id="foot">
+    <div id="legend"></div>
+    <p id="hints">Drag to move · scroll to zoom · Esc back · ? keys</p>
+    <div id="story" hidden>
+      <p id="caption" aria-live="polite"></p>
+      <div class="nav">
+        <span class="caps" id="count"></span>
+        <button class="link" id="prev" aria-label="Previous step">←</button>
+        <button class="link" id="next" aria-label="Next step">→</button>
+        <button class="link" id="auto" aria-pressed="false">Auto</button>
+        <button class="link" id="leave">Exit</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<div id="progress" hidden></div>
+<aside id="folio" hidden></aside>
+<div id="search" hidden role="dialog" aria-label="Search"><input type="search" placeholder="Find a plate, a part or a story" aria-label="Find"><ul></ul></div>
+<section id="cover">
+  <div>
+    <p class="caps">An atlas of the product</p>
+    <h1>HireSight</h1>
+    <p class="lead">A job description and a stack of resumes become a ranked shortlist, with reasons.</p>
+    <div class="choices"><button id="begin">Begin the tour</button><button id="explore">Explore the map</button></div>
+    <p class="caps" id="verified" style="margin-top:56px"></p>
+  </div>
+  <svg id="cover-art" viewBox="0 0 560 460" aria-hidden="true"></svg>
+</section>
+<script>/*DATA*/</script>
+<script>/*ENGINE*/</script>
+</body>
+</html>

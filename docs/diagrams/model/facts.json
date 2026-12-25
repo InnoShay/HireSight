@@ -1,0 +1,905 @@
+{
+ "claims": [
+  {
+   "cells": [
+    "Semantic matching with sentence embeddings",
+    "Built",
+    "The quick rank route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "cosineSimilarity"
+    }
+   ],
+   "ref": "rule.similarity"
+  },
+  {
+   "cells": [
+    "Score merger of similarity, model and bonus",
+    "Partial",
+    "Only in the route no screen calls"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "experienceBonus"
+    }
+   ],
+   "ref": "api.analyze"
+  },
+  {
+   "cells": [
+    "Machine learning runs in the browser",
+    "Not supported",
+    "Embeddings are computed on the server"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Keyword matching and keyword extraction",
+    "Partial",
+    "Reported by the model; the order uses embeddings alone"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "keyword matching"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Skills and insights from Gemini",
+    "Built",
+    "The analysis route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "gemini-2.5-flash"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Head-to-head comparison",
+    "Built",
+    "Two candidates side by side"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "selectedForCompare"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Ten resumes in under 5 s; 95% accuracy; 99% uptime",
+    "Not supported",
+    "No measurement in the repository"
+   ],
+   "evidence": [
+    {
+     "file": "README.md",
+     "symbol": "Average Ranking Time"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "ATS and HR integrations, robust API",
+    "Not supported",
+    "No public API; the Admin tab is a placeholder"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/landing/ShowcaseSection.tsx",
+     "symbol": "ATS"
+    }
+   ],
+   "ref": "page.admin"
+  },
+  {
+   "cells": [
+    "Team features",
+    "Planned",
+    "A form with nothing behind it"
+   ],
+   "evidence": [
+    {
+     "file": "app/admin/page.jsx",
+     "symbol": "Team features coming soon"
+    }
+   ],
+   "ref": "page.admin"
+  },
+  {
+   "cells": [
+    "Weekly digest and product emails",
+    "Planned",
+    "Switches are saved; nothing sends them"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "weeklyDigest"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Keyboard shortcuts on the help page",
+    "Not supported",
+    "No key handler exists for them"
+   ],
+   "evidence": [
+    {
+     "file": "app/help/page.jsx",
+     "symbol": "Quick search"
+    }
+   ],
+   "ref": "page.help"
+  }
+ ],
+ "screenstates": [
+  {
+   "cells": [
+    "Sign-in guard",
+    "“Authenticating…” spinner",
+    "Redirects to sign-in",
+    "—"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/AuthGuard.tsx",
+     "symbol": "Authenticating..."
+    }
+   ],
+   "ref": "ui.guard"
+  },
+  {
+   "cells": [
+    "Dashboard upload",
+    "Per-file “uploading”",
+    "Placeholder in the job box",
+    "File marked error"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "status: \"error\""
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Dashboard ranking",
+    "Spinner with step text",
+    "Button disabled without input",
+    "Browser alert"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "Ranking failed"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Results",
+    "Skeletons and typing game",
+    "Returns to the dashboard",
+    "“Basic mode” if the request fails; “Complete” with placeholders if the model fails"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "Basic mode"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "History",
+    "“Loading history…”",
+    "“No history found”",
+    "Console message only"
+   ],
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "No history found"
+    }
+   ],
+   "ref": "page.history"
+  },
+  {
+   "cells": [
+    "Offline",
+    "No offline handling exists",
+    "No service worker",
+    "Requests simply fail"
+   ],
+   "evidence": [
+    {
+     "file": "app/layout.tsx",
+     "symbol": "RootLayout"
+    }
+   ]
+  }
+ ],
+ "clientstate": [
+  {
+   "cells": [
+    "Job text and uploaded resumes",
+    "React state on the dashboard",
+    "Lost on leaving the screen"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "setUploadedResumes"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Current ranking",
+    "sessionStorage",
+    "Lives as long as the tab"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "sessionStorage.setItem"
+    }
+   ],
+   "ref": "store.session"
+  },
+  {
+   "cells": [
+    "Theme",
+    "localStorage",
+    "Until cleared"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/ThemeToggle.jsx",
+     "symbol": "localStorage"
+    }
+   ],
+   "ref": "ui.theme"
+  },
+  {
+   "cells": [
+    "Best typing score",
+    "localStorage",
+    "Until cleared"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/TypingChallenge.jsx",
+     "symbol": "hiresight_typing_best"
+    }
+   ],
+   "ref": "ui.typing"
+  },
+  {
+   "cells": [
+    "Signed-in user",
+    "Firebase SDK",
+    "Managed by the library"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/AuthGuard.tsx",
+     "symbol": "onAuthStateChanged"
+    }
+   ],
+   "ref": "ext.fireauth"
+  },
+  {
+   "cells": [
+    "Encoder model",
+    "Loaded inside the request",
+    "No reuse is coded between requests"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ],
+   "ref": "ext.usehost"
+  }
+ ],
+ "lifecycle": [
+  {
+   "cells": [
+    "Resume PDF",
+    "Chosen on the dashboard",
+    "Read by the upload route, then dropped",
+    "Nothing to remove"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "parseBuffer"
+    }
+   ],
+   "ref": "api.upload"
+  },
+  {
+   "cells": [
+    "Resume text",
+    "Returned by the upload route",
+    "Browser state, then an excerpt inside the saved run",
+    "With the run"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "substring(0, 2000)"
+    }
+   ],
+   "ref": "record.candidate"
+  },
+  {
+   "cells": [
+    "Saved run",
+    "After the analysis answers",
+    "Firestore history",
+    "Delete all history"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ],
+   "ref": "store.history"
+  },
+  {
+   "cells": [
+    "Profile",
+    "First sign-in or sign-up",
+    "Firestore users",
+    "Account deletion in Settings (asks for a password)"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "deleteDoc(doc(db, \"users\""
+    }
+   ],
+   "ref": "store.users"
+  },
+  {
+   "cells": [
+    "Current ranking",
+    "Quick rank answers",
+    "Tab session storage",
+    "Closing the tab"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "sessionStorage.getItem"
+    }
+   ],
+   "ref": "store.session"
+  },
+  {
+   "cells": [
+    "Exports",
+    "CSV, PDF or JSON on request",
+    "The user's own device",
+    "Outside the product"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleExportData"
+    }
+   ],
+   "ref": "page.settings"
+  }
+ ],
+ "operations": [
+  {
+   "cells": [
+    "Logs",
+    "Console messages in the routes and screens",
+    "Partial"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "console.log"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Metrics, tracing, alerts",
+    "None in the repository",
+    "Not built"
+   ],
+   "evidence": [
+    {
+     "file": "package.json",
+     "symbol": "dependencies"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Backup and restore",
+    "None configured in the repository",
+    "Not built"
+   ],
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "getFirestore"
+    }
+   ],
+   "ref": "ext.firestore"
+  },
+  {
+   "cells": [
+    "Retry after a model error",
+    "None: one call, then a placeholder",
+    "Not built"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "catch (err)"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Single points of failure",
+    "Model host, hosting, sign-in service",
+    "Built"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ],
+   "ref": "ext.usehost"
+  },
+  {
+   "cells": [
+    "Scaling cost",
+    "The encoder is loaded in each ranking request and resumes are embedded one by one",
+    "Built"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "for (const r of validResumes)"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "Cost drivers",
+    "Gemini calls and server time for embeddings",
+    "Built"
+   ],
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "GEMINI_API_KEYS"
+    }
+   ],
+   "ref": "rule.keys"
+  }
+ ],
+ "quality": [
+  {
+   "cells": [
+    "Automated tests",
+    "None",
+    "Not built"
+   ],
+   "evidence": [
+    {
+     "file": "package.json",
+     "symbol": "\"scripts\""
+    }
+   ],
+   "ref": "gap.tests"
+  },
+  {
+   "cells": [
+    "Type check",
+    "Passes on the audited commit",
+    "Built"
+   ],
+   "evidence": [
+    {
+     "file": "tsconfig.json",
+     "symbol": "strict"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Lint",
+    "Reports 25 errors on the audited commit",
+    "Partial"
+   ],
+   "evidence": [
+    {
+     "file": "eslint.config.mjs",
+     "symbol": "nextVitals"
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Accessibility",
+    "Some labels; no audit or target",
+    "Partial"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "aria-label"
+    }
+   ],
+   "ref": "ui.chat"
+  },
+  {
+   "cells": [
+    "Languages",
+    "English only, text written in the screens",
+    "Built"
+   ],
+   "evidence": [
+    {
+     "file": "app/layout.tsx",
+     "symbol": "lang=\"en\""
+    }
+   ]
+  },
+  {
+   "cells": [
+    "Design system",
+    "CSS variables and utility classes in one stylesheet",
+    "Partial"
+   ],
+   "evidence": [
+    {
+     "file": "app/globals.css",
+     "symbol": "--accent-blue"
+    }
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "cells": [
+    "Similarity decides the order",
+    "A fast ranking can show before the model answers",
+    "Inferred"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "fast initial scoring"
+    }
+   ],
+   "ref": "rule.similarity"
+  },
+  {
+   "cells": [
+    "Two calls instead of one",
+    "Progressive loading: results first, reasons later",
+    "Inferred"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "progressively"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Browser writes to the database",
+    "No server database code to keep",
+    "Inferred"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "addDoc("
+    }
+   ],
+   "ref": "store.history"
+  },
+  {
+   "cells": [
+    "Several Gemini keys in turn",
+    "Spread usage across keys",
+    "Stated in a comment"
+   ],
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "Round-Robin"
+    }
+   ],
+   "ref": "rule.keys"
+  },
+  {
+   "cells": [
+    "Plain REST calls to Gemini",
+    "Model name and request are visible in the route",
+    "Inferred"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "generateContent"
+    }
+   ],
+   "ref": "ext.gemini"
+  }
+ ],
+ "api": [
+  {
+   "cells": [
+    "POST /api/parse-pdf",
+    "form: file",
+    "text",
+    "400 or 500 with a message"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/parse-pdf/route.js",
+     "symbol": "formData"
+    }
+   ],
+   "ref": "api.parse"
+  },
+  {
+   "cells": [
+    "POST /api/upload-resume",
+    "form: file",
+    "id, filename, rawText",
+    "400 or 500 with a message"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "formData"
+    }
+   ],
+   "ref": "api.upload"
+  },
+  {
+   "cells": [
+    "POST /api/quick-rank",
+    "jobDescription, resumes[]",
+    "ranked[] with score and duplicate flag",
+    "400 or 500"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "ranked: quickResults"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "POST /api/ai-analysis",
+    "jobDescription, candidates[]",
+    "jdAnalysis, candidateAnalysis by id",
+    "success: false with placeholders"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "candidateAnalysis"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "POST /api/optimize-jd",
+    "jobDescription",
+    "refinedText",
+    "400 or 500"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/optimize-jd/route.js",
+     "symbol": "refinedText"
+    }
+   ],
+   "ref": "api.optimize"
+  },
+  {
+   "cells": [
+    "POST /api/analyze-resumes",
+    "jobDescription, resumes[]",
+    "ranked[], jdAnalysis",
+    "Placeholders, or 500"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "ranked: finalResults"
+    }
+   ],
+   "ref": "api.analyze"
+  },
+  {
+   "cells": [
+    "POST /api/send-notification",
+    "to, subject, names, scores",
+    "success, messageId",
+    "400 or 500"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "messageId"
+    }
+   ],
+   "ref": "api.notify"
+  }
+ ],
+ "integrations": [
+  {
+   "cells": [
+    "Firebase Authentication",
+    "Email and password, or provider sign-in",
+    "A user object",
+    "Cannot sign in"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithPopup"
+    }
+   ],
+   "ref": "ext.fireauth"
+  },
+  {
+   "cells": [
+    "Cloud Firestore",
+    "Profiles and finished runs",
+    "The account's own records",
+    "Nothing saved or listed"
+   ],
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "getFirestore"
+    }
+   ],
+   "ref": "ext.firestore"
+  },
+  {
+   "cells": [
+    "Gemini 2.5 Flash",
+    "Job text and resume excerpts",
+    "JSON analysis or tidied text",
+    "Order unchanged, no reasons"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "generateContent"
+    }
+   ],
+   "ref": "ext.gemini"
+  },
+  {
+   "cells": [
+    "Model hosting",
+    "A request for model files",
+    "Encoder weights and vocabulary",
+    "No ranking"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ],
+   "ref": "ext.usehost"
+  },
+  {
+   "cells": [
+    "Gmail SMTP",
+    "Top five names and scores",
+    "A message id",
+    "No email"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "sendMail"
+    }
+   ],
+   "ref": "ext.gmail"
+  },
+  {
+   "cells": [
+    "Web3Forms",
+    "Name, email, subject, message",
+    "Success flag",
+    "Form error"
+   ],
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "api.web3forms.com"
+    }
+   ],
+   "ref": "ext.web3forms"
+  },
+  {
+   "cells": [
+    "IBM watsonx Assistant",
+    "What the visitor types in the chat",
+    "Chat replies",
+    "Launcher does nothing"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "watsonAssistantChatOptions"
+    }
+   ],
+   "ref": "ext.watson"
+  },
+  {
+   "cells": [
+    "Vercel",
+    "The repository",
+    "The running site",
+    "Product unreachable"
+   ],
+   "evidence": [
+    {
+     "file": "README.md",
+     "symbol": "Vercel"
+    }
+   ],
+   "ref": "ext.vercel"
+  }
+ ]
+}

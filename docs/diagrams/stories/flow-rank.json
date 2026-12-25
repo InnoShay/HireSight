@@ -17,6 +17,7 @@
      ],
      "caption": "At least three resumes and a job description go to quick rank.",
      "notes": "",
+     "screen": "arrival",
      "packets": [
       {
        "edge": "page.dashboard->api.quickrank",
@@ -33,10 +34,16 @@
      ],
      "caption": "The server turns each text into numbers and measures how close each resume is to the job.",
      "notes": "",
+     "screen": "arrival",
      "packets": [
       {
        "edge": "api.quickrank->ext.usehost",
        "label": "model files",
+       "type": "request"
+      },
+      {
+       "edge": "api.quickrank->rule.similarity",
+       "label": "texts",
        "type": "request"
       }
      ]
@@ -47,7 +54,8 @@
       "rule.duplicate"
      ],
      "caption": "Identical resume text is flagged as a duplicate, and still ranked.",
-     "notes": ""
+     "notes": "",
+     "screen": "duplicate"
     },
     {
      "view": "heartbeat",
@@ -57,6 +65,7 @@
      ],
      "caption": "The ranking appears at once, before any explanation.",
      "notes": "",
+     "screen": "ranked",
      "packets": [
       {
        "edge": "page.dashboard->store.session",
@@ -66,6 +75,22 @@
       {
        "edge": "store.session->page.results",
        "label": "ranking",
+       "type": "response"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "rule.similarity",
+      "api.analysis"
+     ],
+     "caption": "The explanations arrive, but no rank moves. The score came from similarity alone.",
+     "notes": "An experience bonus exists only in a route that no screen calls.",
+     "packets": [
+      {
+       "edge": "api.analysis->page.results",
+       "label": "reasons",
        "type": "response"
       }
      ]
