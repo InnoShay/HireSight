@@ -221,7 +221,139 @@
    "ref": "page.settings"
   }
  ],
+ "behaviour": [
+  {
+   "cells": [
+    "A ranking request fails",
+    "A browser alert; the job text and uploads stay on screen, so Rank can be pressed again"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "Ranking failed"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Refreshing Results after the analysis",
+    "The full results are read back from tab storage; nothing is asked again"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "needsAiAnalysis"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "History while it is open",
+    "Read once when the page opens; a run saved elsewhere appears only after a reload"
+   ],
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "getDocs"
+    }
+   ],
+   "ref": "page.history"
+  },
+  {
+   "cells": [
+    "Removing saved runs",
+    "All at once from Settings, or with the account; a single run cannot be deleted"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Changing your name",
+    "Written to the Firestore profile and to the Firebase sign-in record"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "updateProfile"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "No email credentials on the server",
+    "The email route answers with an error that is only logged; the ranking and saved run are unaffected"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "EMAIL_USER"
+    }
+   ],
+   "ref": "api.notify"
+  },
+  {
+   "cells": [
+    "Pointing a copy at another Firebase project",
+    "The public values are built into the browser bundle, so change them and rebuild"
+   ],
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "NEXT_PUBLIC_FIREBASE_PROJECTID"
+    }
+   ],
+   "ref": "page.login"
+  }
+ ],
  "absent": [
+  {
+   "cells": [
+    "Candidate stages (shortlisted, rejected)",
+    "Not in the product: a saved candidate has no status"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "saveToHistory"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Deleting one saved run",
+    "Not in the product: history is removed all at once"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Live updates between tabs or devices",
+    "Not in the product: pages read once when opened"
+   ],
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "getDocs"
+    }
+   ],
+   "ref": "page.history"
+  },
   {
    "cells": [
     "Password reset",

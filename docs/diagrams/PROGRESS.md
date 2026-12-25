@@ -12,8 +12,10 @@
 ## Done in M5
 - Lenses (status, where it runs, resume data, test coverage, cost), pull the plug, trace, exploded view, set pieces (heartbeat, ride the request, assembly, one resume, the order holds), gallery, you-are-here inset, SVG/PNG export in the page, `npm run export` (SVG, PNG, PDF, filmstrips, video), README section, CLAUDE.md rule, launch entry.
 
-## Next
-- M5 proof: blind-reader test, two hostile reviews, merge.
+## M5 proof
+- Two hostile passes and two design passes: no blocking findings left.
+- Blind reader: rounds scored 13, 5, 13, 13 and 11 of 15 (strict); each miss led to a plate or a row (`rules`, `results`, `behaviour`, `absent`).
+- Three screen sizes, both themes and reduced motion run in the browser test, with keyboard paths. Motion was judged mostly from stills.
 
 ## Skipped, with reason
 - Ownership lens: no owners are declared anywhere. Time-lapse: the history shows file updates, not architecture growing. Sound: optional, not built. CI staleness check: proposed only; the repository has no CI.
