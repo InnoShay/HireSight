@@ -7,7 +7,7 @@ const flows = [
     lanes: ['page.login', 'ext.fireauth', 'store.users', 'ui.loader', 'ui.guard'],
     names: { 'page.login': 'Sign-in page', 'ext.fireauth': 'Firebase sign-in', 'store.users': 'Profiles', 'ui.loader': 'Transition', 'ui.guard': 'Screen guard' },
     messages: [
-      ['page.login', 'ext.fireauth', 'email and password, Google or GitHub', 'request', 'page.login->ext.fireauth'],
+      ['page.login', 'ext.fireauth', 'password or provider', 'request', 'page.login->ext.fireauth'],
       ['ext.fireauth', 'page.login', 'signed-in user', 'response'],
       ['page.login', 'store.users', 'profile, the first time', 'write', 'page.login->store.users'],
       ['page.login', 'ui.loader', 'short animation, then the dashboard'],

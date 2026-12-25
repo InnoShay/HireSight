@@ -287,6 +287,7 @@
         else pts = [[cx(from), y], [cx(to), y]];
         const path = h('path', { class: 'line', d: rounded(pts) }, g);
         arrow(g, pts[pts.length - 2], pts[pts.length - 1]);
+        if (type === 'error') h('path', { d: SHAPES.error, transform: `translate(${from === to ? cx(from) + 44 : (cx(from) + cx(to)) / 2} ${from === to ? y - 7 : y})`, style: 'fill:var(--c)' }, g);
         const step = h('g', { class: 'stepno' }, g);
         h('circle', { cx: cx(from), cy: y, r: 9 }, step);
         h('text', { x: cx(from), y: y + 4 }, step).textContent = i + 1;
@@ -423,7 +424,7 @@
       h('path', { d: SHAPES[t], style: 'fill:var(--c)' }, k);
       s.append(names[t]);
     }
-    for (const k of kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' || k === 'not built' ? 'dashed' : 'dotted'}` }, box);
+    for (const k of view.type === 'table' ? [] : kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' || k === 'not built' ? 'dashed' : 'dotted'}` }, box);
     if (!state.motion && view.play) html('span', { text: 'numbers = order' }, box);
     if (view.legend) html('span', { text: view.legend }, box);
   }
@@ -546,13 +547,18 @@
   /* ---------- story: every step is computed from story and number ---------- */
   const flatten = (story) => story.chapters.flatMap((c, ci) => [{ card: true, chapter: c, ci }, ...c.steps.map((s) => ({ ...s, chapter: c, ci }))]);
 
-  function focusBox(ids) {
-    const boxes = ids.map((i) => current.nodes.get(i)?.box).filter(Boolean);
+  function focusBox(focus, edges = []) {
+    const ids = new Set(focus);
+    for (const r of current.routes.values()) {
+      const m = rel.get(r.spec?.rel);
+      if (m && (edges.includes(m.id) || focus.includes(m.from) || focus.includes(m.to))) { ids.add(m.from); ids.add(m.to); }
+    }
+    const boxes = [...ids].map((i) => current.nodes.get(i)?.box).filter(Boolean);
     // Sequences and tables are read whole: the camera does not move inside them.
     if (!boxes.length || current.height || views.get(state.view).type !== 'graph') return home();
     const ledger = views.get(state.view).ledger;
     if (ledger) boxes.push({ x: ledger.x, y: ledger.y - 30, w: ledger.w, h: 4 * 62 + 30 });
-    const all = [...current.nodes.values()].map((n) => n.box);
+    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
     let [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b.x)) - 64, Math.min(...boxes.map((b) => b.y)) - 40, Math.max(...boxes.map((b) => b.x + b.w)) + 64, Math.max(...boxes.map((b) => b.y + b.h)) + 40];
     // Grow until every object the window touches is wholly inside it.
     for (let pass = 0; pass < 6; pass += 1) {
@@ -607,7 +613,7 @@
         addPacket(route, p.label, p.type, i);
       });
       $('#caption').textContent = step.caption;
-      fly(focusBox([...step.focus, ...(step.reveal || [])]));
+      fly(focusBox([...step.focus, ...(step.reveal || [])], (step.packets || []).map((p) => p.edge)));
     }
     $('#count').textContent = `${state.step + 1} / ${steps.length}`;
     const bar = $('#progress');

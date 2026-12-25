@@ -138,3 +138,6 @@ body.still *{animation:none!important;transition:none!important}
 .ledger[data-screen='arrival'] .slip{transform:translateY(var(--a))}
 .ledger .fn{font:13px var(--mono)}body.story .ledger .fn{font-size:16px}.ledger .dup{opacity:0}.ledger[data-screen='duplicate'] .dup{opacity:1}.ledger[data-screen='duplicate'] .why,.ledger[data-screen='arrival'] .rank,.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
 .ledger text{transition:opacity .5s}
+
+.route.error path.line,#legend .route.error path.line{stroke:var(--c)}
+body.story .packet text,body.story .row text{font-size:17px}

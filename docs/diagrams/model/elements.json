@@ -1068,8 +1068,8 @@
    "kind": "gap",
    "name": "No automated tests",
    "tech": "",
-   "does": "The repository has no test files and no test script.",
-   "plain": "The repository has no test files and no test script.",
+   "does": "The product code has no test files and no test script.",
+   "plain": "The product code has no test files and no test script.",
    "status": "planned",
    "evidence": [
     {
