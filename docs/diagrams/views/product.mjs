@@ -27,7 +27,7 @@ export default [
       R('api.analysis->page.results', { a: 'b', b: 't', ao: 50, bo: 50, label: 'reasons', dx: 40 }),
       R('api.analysis->ext.gemini', { label: 'prompt' }),
       R('page.results->store.history', { label: 'save' }),
-      R('page.results->api.notify', { a: 'b', b: 't', label: 'top five, after reasons', dx: 90 }),
+      R('page.results->api.notify', { a: 'b', b: 't', label: 'top five, after analysis', dx: 90 }),
       R('api.notify->ext.gmail', { label: 'email' }),
     ],
   },
@@ -160,8 +160,8 @@ export default [
     lanes: ['page.settings', 'ext.fireauth', 'store.history', 'store.users'],
     names: { 'page.settings': 'Settings', 'ext.fireauth': 'Firebase sign-in', 'store.history': 'History', 'store.users': 'Profile' },
     messages: [
-      ['page.settings', 'store.history', 'export: read own runs', 'request', 'page.settings->store.history'],
       ['page.settings', 'store.users', 'export: read profile', 'request'],
+      ['page.settings', 'store.history', 'export: read own runs', 'request', 'page.settings->store.history'],
       ['page.settings', 'page.settings', 'download a JSON file', 'response'],
       ['page.settings', 'ext.fireauth', 'delete: re-enter password', 'request', 'page.settings->ext.fireauth'],
       ['page.settings', 'store.history', 'remove own runs', 'write'],

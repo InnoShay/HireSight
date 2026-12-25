@@ -17,6 +17,6 @@ export default [
   table('quality', 'quality', 27, 'Quality', 'The type check passes; the lint does not, and no test guards the product', 'What protects the code from regressions?', [['Area', 2], ['Today', 6], ['State', 1.4]]),
   table('claims', 'claims', 28, 'Claims', 'The core claim holds; several written claims do not', 'Does the code do what the documents say?', [['Claim', 4.2], ['State', 1.4], ['What the code does', 4.4]]),
   table('decisions', 'decisions', 29, 'Decisions', 'Most design choices are inferred from the code, not written down', 'Why is it built this way?', [['Decision', 3], ['Likely reason', 5], ['Source', 1.6]]),
-  table('states-ui', 'screenstates', 31, 'Screen states', 'Screens show loading and empty states; being offline is not handled', 'What does a screen show while waiting, empty or broken?', [['Screen', 1.8], ['Loading', 2.4], ['Empty', 2.4], ['Error', 3.4]]),
+  table('states-ui', 'screenstates', 31, 'Screen states', 'Screens show loading and empty states while they work and wait', 'What does a screen show while waiting, empty or broken?', [['Screen', 1.8], ['Loading', 2.4], ['Empty', 2.4], ['Error', 3.4]]),
   table('client-state', 'clientstate', 32, 'Client state', 'The browser holds the working session; little outlives the tab', 'What is kept on the device, and for how long?', [['Kept', 3], ['Where', 3], ['For how long', 4]]),
 ];
