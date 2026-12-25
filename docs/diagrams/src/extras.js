@@ -476,7 +476,7 @@
       }
     };
     group('Set pieces', pieces);
-    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (l.plate) X.go({ view: l.plate, lens: l.id }); else if (state.story || !params().has('view')) X.go({ view: 'containers', lens: l.id }); else { address(l.id); X.route(); } }]));
+    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (l.plate) X.go({ view: l.plate, lens: l.id }); else if (state.story || !params().has('view') || state.view === 'plug') X.go({ view: 'containers', lens: l.id }); else { address(l.id); X.route(); } }]));
     group('More', [['Trace an action', A.edition === 'shareable' ? 'One action across the plates that draw it' : 'One action across the plates that draw it, down to the files', () => trace()], ['Gallery', 'Perform the living plates on a loop (G)', startGallery], ['Save plate as SVG', '', saveSVG], ['Save plate as PNG', '', savePNG]]);
   }
   $('#more').addEventListener('click', tools);

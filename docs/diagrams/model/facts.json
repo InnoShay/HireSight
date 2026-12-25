@@ -16,7 +16,21 @@
   },
   {
    "cells": [
-    "What Gemini reads",
+    "A scanned PDF with no text",
+    "It uploads and counts toward the three, then is left out of the ranking without a notice",
+    "Upload and quick rank routes"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "validResumes"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "What the analysis sends to Gemini",
     "The first 3,000 characters of the job text and 1,500 of each resume",
     "The analysis route"
    ],
@@ -170,7 +184,7 @@
   {
    "cells": [
     "Scheduled jobs or a digest send",
-    "Not in the product: nothing runs on a timer"
+    "Not in the product: nothing is scheduled"
    ],
    "evidence": [
     {
