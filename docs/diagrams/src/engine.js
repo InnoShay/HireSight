@@ -298,8 +298,9 @@
         arrow(g, pts[pts.length - 2], pts[pts.length - 1]);
         if (type === 'error') h('path', { d: SHAPES.error, transform: `translate(${from === to ? cx(from) + 44 : (cx(from) + cx(to)) / 2} ${from === to ? y - 7 : y})`, style: 'fill:var(--c)' }, g);
         const step = h('g', { class: 'stepno' }, g);
-        h('circle', { cx: cx(from), cy: y, r: 9 }, step);
-        h('text', { x: cx(from), y: y + 4 }, step).textContent = i + 1;
+        const bx = from === to ? cx(from) - 18 : cx(from);
+        h('circle', { cx: bx, cy: from === to ? y - 7 : y, r: 9 }, step);
+        h('text', { x: bx, y: from === to ? y - 3 : y + 4 }, step).textContent = i + 1;
         if (from === to) {
           const left = cx(from) > 1000;
           if (left) label(g, cx(from) - 18, y - 3, [text], 'end');
@@ -323,32 +324,42 @@
         h('text', { class: 'item', x, y: 305, 'text-anchor': 'middle' }, g).textContent = i + 1;
         h('text', { class: 'name', x, y: 190, 'text-anchor': 'middle' }, g).textContent = name;
         wrap(h('text', { class: 'sub', x, y: 222, 'text-anchor': 'middle' }, g), does, gap - 30, x, 19, 3);
-        h('path', { class: 'inner', d: `M${x} 320V366` }, g);
-        wrap(h('text', { class: 'note', x, y: 390, 'text-anchor': 'middle' }, g), rub, gap - 34, x, 20, 4);
+        h('path', { class: 'inner', d: `M${x} 320V344` }, g);
+        wrap(h('text', { class: 'note', x, y: 412, 'text-anchor': 'middle' }, g), rub, gap - 34, x, 20, 4);
         nodes.set(id, { g, box: { x: i * gap, y: 160, w: gap, h: 300 }, e: el.get(id) });
       });
       h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = 'WHAT THE RECRUITER DOES';
-      h('text', { class: 'th', x: 0, y: 476 }, layer).textContent = 'WHERE IT RUBS';
+      h('text', { class: 'th', x: 0, y: 372 }, layer).textContent = 'WHERE IT RUBS';
       return { nodes, routes: new Map() };
     },
 
     screens(view, layer) {
       const nodes = new Map();
-      view.screens.forEach(([id, name, blocks, order], i) => {
-        const x = (i % 4) * 340;
-        const y = Math.floor(i / 4) * 216;
-        const g = h('g', { class: 'node screen', style: `--i:${i}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${name} screen` }, layer);
+      view.screens.forEach(([id, name, blocks, [x, y, w, hh], order], i) => {
+        const e = el.get(id);
+        const half = `${w + (hh - 24) / 2} 0 ${Array(40).fill('6 5').join(' ')} ${2 * (w + hh)}`;
+        const g = h('g', { class: `node screen ${e.status}`, style: `--i:${i};--half:${half}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${name} screen. ${e.status}` }, layer);
         h('text', { class: 'name', x, y: y + 16 }, g).textContent = order ? `${order} · ${name}` : name;
-        h('rect', { class: 'body', x, y: y + 26, width: 300, height: 176, rx: 4 }, g);
-        const unit = 164 / blocks.reduce((s, b) => s + b[1], 0);
-        let top = y + 32;
+        if (e.status !== 'built') h('text', { class: 'status', x: x + w, y: y + 16, 'text-anchor': 'end' }, g).textContent = e.status.toUpperCase();
+        h('rect', { class: 'body', x, y: y + 24, width: w, height: hh - 24, rx: 4 }, g);
+        const unit = (hh - 34) / blocks.reduce((s, b) => s + b[1], 0);
+        let top = y + 29;
         for (const [text, size] of blocks) {
-          h('rect', { class: 'inner', x: x + 8, y: top, width: 284, height: size * unit - 5, rx: 2 }, g);
-          h('text', { class: 'item', x: x + 18, y: top + (size * unit - 5) / 2 + 5 }, g).textContent = text;
+          h('rect', { class: 'inner', x: x + 7, y: top, width: w - 14, height: size * unit - 3, rx: 2 }, g);
+          h('text', { class: 'item', x: x + 15, y: top + (size * unit - 3) / 2 + 5 }, g).textContent = text;
           top += size * unit;
         }
-        nodes.set(id, { g, box: { x, y, w: 300, h: 202 }, e: el.get(id) });
+        nodes.set(id, { g, box: { x, y, w, h: hh }, e });
       });
+      for (const [d, text, tx, ty] of view.links || []) {
+        const g = h('g', { class: 'route request' }, layer);
+        h('path', { class: 'line', d }, g);
+        const n = d.match(/-?\d+/g).map(Number);
+        const from = [n[0], n[1]];
+        arrow(g, from, d.includes('V') ? [n[0], n[2]] : [n[2], n[1]]);
+        h('text', { x: tx, y: ty, 'text-anchor': 'middle' }, g).textContent = text;
+      }
+      (view.notes || []).forEach(([text, x, y]) => { h('text', { class: 'note', x, y }, layer).textContent = text; });
       return { nodes, routes: new Map() };
     },
 
@@ -467,6 +478,7 @@
     const kinds = new Set([...current.nodes.values()].map((n) => (n.e.kind === 'gap' ? 'not built' : n.e.status)));
     const names = { request: 'request', response: 'response', write: 'write', event: 'event', error: 'failure' };
     for (const t of types) {
+      if (t === 'link') continue;
       const s = html('span', { class: `t-${t}` }, box);
       const k = h('svg', { viewBox: '-26 -8 52 16', class: `route ${t}` }, s);
       h('path', { class: 'line', d: 'M-26 0H26' }, k);
