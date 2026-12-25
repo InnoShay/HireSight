@@ -8,6 +8,7 @@ button{cursor:pointer}
 :focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 .caps{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .link{border:1px solid var(--hairline);border-radius:3px;padding:6px 12px;transition:border-color .16s}
+#bar .link{border-color:transparent;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:6px 4px}#bar .link:hover{color:var(--text);border-color:transparent}
 .link:hover{border-color:var(--accent)}
 [hidden]{display:none!important}
 
@@ -16,7 +17,7 @@ button{cursor:pointer}
 #bar .mark{font:600 22px var(--serif);border:1px solid var(--rule);border-radius:2px;width:30px;height:30px;display:grid;place-items:center}
 #crumbs{display:flex;gap:10px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
 #crumbs button{color:var(--muted)}#crumbs button:hover{color:var(--text)}
-#head{padding:18px 64px 4px}
+#head{padding:18px 64px 12px}
 #head h1{font:500 36px/1.12 var(--serif);max-width:30em;text-wrap:balance}
 #head .q{color:var(--muted);margin-top:4px}
 #stage{position:relative;min-height:0;margin:0 64px}
@@ -44,7 +45,7 @@ svg text{font-family:var(--sans);fill:var(--text)}
 .node .focusrule{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;transition:opacity .2s}
 .node:hover .focusrule,.node.focus .focusrule,.node.sel .focusrule{opacity:1}
 .node,.route,.zone,.row{transition:opacity .45s}
-.dim{opacity:.3}
+.dim{opacity:.4}
 .zone rect{fill:none;stroke:var(--hairline);stroke-width:1}
 .zone text{font-size:13px;letter-spacing:.16em;fill:var(--muted)}
 .route path.line{fill:none;stroke:var(--rule);stroke-width:1.5}
@@ -61,7 +62,7 @@ svg text{font-family:var(--sans);fill:var(--text)}
 .packet .trail{stroke-width:2;fill:none;opacity:.5}
 .packet text{font-size:14px;fill:var(--text);stroke:var(--canvas);stroke-width:5;paint-order:stroke}
 .lane{stroke:var(--hairline);stroke-width:1}
-.stepno circle{fill:var(--canvas);stroke:var(--rule)}.stepno text{font-size:12px;text-anchor:middle}
+.stepno circle{fill:var(--canvas);stroke:var(--rule)}.stepno text{font-size:14px;text-anchor:middle}
 .row rect.hit{fill:transparent}.row:hover rect.hit,.row.focus rect.hit{fill:var(--surface)}
 .row line{stroke:var(--hairline)}.row text{font-size:14px}.row text.first{font-weight:600}
 .th{font-size:13px;letter-spacing:.14em;fill:var(--muted)}
@@ -107,6 +108,7 @@ body.story #legend{display:none}
 body.story .route text{font-size:16px}
 #chapter{position:absolute;inset:0;background:var(--canvas);display:flex;flex-direction:column;justify-content:center;padding-left:8%;z-index:5;animation:fade .6s}
 @keyframes fade{from{opacity:0}}
+#chapter svg{position:absolute;right:8%;top:50%;translate:0 -50%;width:34%}
 #chapter h2{font:500 68px/1.05 var(--serif);margin:12px 0 18px}
 #chapter p{font:500 30px var(--serif);color:var(--muted)}
 #chapter hr{border:0;border-top:1px solid var(--rule);width:220px;margin-top:30px;box-shadow:0 8px 0 -0px var(--hairline),0 16px 0 var(--hairline)}
@@ -123,10 +125,11 @@ body.story .route text{font-size:16px}
 body.still *{animation:none!important;transition:none!important}
 @media print{html,body{overflow:visible}}
 
-.node .item{font-size:13px}.node .count{font:500 64px var(--serif)}
-#plate .lod{opacity:0;transition:opacity .35s}#plate .count,#plate .far-only{transition:opacity .35s}
-#plate.near .lod{opacity:1}#plate.near .count,#plate.near .far-only{opacity:0}
+.node .item{font-size:13px}.node .file{font:9px var(--mono);fill:var(--muted)}.node .count{font:500 64px var(--serif)}
+#plate .lod,#plate .list,#plate .far-only{transition:opacity .35s}
+#plate .lod,#plate .far-only{opacity:0}#plate.near .lod{opacity:1}
+#plate.far .far-only{opacity:1}#plate.far .list{opacity:0}
 .slip{transform:translateY(var(--r))}
 .ledger[data-screen='arrival'] .slip{transform:translateY(var(--a))}
-.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
+.ledger .dup{opacity:0}.ledger[data-screen='duplicate'] .dup{opacity:1}.ledger[data-screen='duplicate'] .why,.ledger[data-screen='arrival'] .rank,.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
 .ledger text{transition:opacity .5s}

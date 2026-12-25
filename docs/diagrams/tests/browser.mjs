@@ -36,7 +36,12 @@ function measure(minLabel) {
     }
     for (const id of crossed) out.push(`line through box: ${route.dataset.id || 'message'} / ${id}`);
   }
+  if (document.body.classList.contains('story') && !document.querySelector('#chapter')) {
+    const sheetBox = plate.getBoundingClientRect();
+    for (const n of nodes) if (hit(n.r, sheetBox) && (n.r.left < sheetBox.left - 1 || n.r.top < sheetBox.top - 1 || n.r.right > sheetBox.right + 1 || n.r.bottom > sheetBox.bottom + 1)) out.push(`camera slices ${n.id}`);
+  }
   for (const n of nodes) {
+    if (n.g.classList.contains('person')) continue;
     for (const t of n.g.querySelectorAll('text')) {
       if (getComputedStyle(t.closest('.lod') || t).opacity === '0') continue;
       const r = rect(t);

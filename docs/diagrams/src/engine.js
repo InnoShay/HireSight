@@ -76,8 +76,15 @@
     const perim = 2 * (w + hh);
     g.style.setProperty('--half', `${w + hh / 2} 0 ${Array(40).fill('6 5').join(' ')} ${perim}`);
     if (e.kind === 'person') {
-      h('rect', { class: 'body', x, y, width: w, height: hh, rx: hh / 2 }, g);
-      h('circle', { class: 'inner', cx: x + hh / 2, cy: y + hh / 2, r: hh / 2 - 6 }, g);
+      // A medallion with the name beneath; routes meet the circle.
+      const r = hh >= 72 ? 36 : 21;
+      const cx = x + w / 2;
+      h('circle', { class: 'body', cx, cy: y + r, r }, g);
+      h('circle', { class: 'inner', cx, cy: y + r, r: r - 5 }, g);
+      h('circle', { class: 'focusrule', cx, cy: y + r, r: r + 5 }, g);
+      h('path', { class: 'icon', d: ICONS.person, transform: `translate(${cx} ${y + r - 2})` }, g);
+      h('text', { class: 'name', x: cx, y: y + 2 * r + 18, 'text-anchor': 'middle' }, g).textContent = opt.name || e.name;
+      return { g, box: { x: cx - r, y, w: 2 * r, h: 2 * r }, e };
     } else {
       h('rect', { class: 'body', x, y, width: w, height: hh, rx: 3 }, g);
       if (e.kind === 'external') h('rect', { class: 'inner', x: x + 5, y: y + 5, width: w - 10, height: hh - 10, rx: 2 }, g);
@@ -87,28 +94,30 @@
       if (e.kind === 'page') h('path', { class: 'inner', d: `M${x} ${y + 9}h${w}` }, g);
       if (e.kind === 'endpoint') h('path', { class: 'inner', d: `M${x + 7} ${y}v${hh}` }, g);
     }
-    h('rect', { class: 'focusrule', x: x - 5, y: y - 5, width: w + 10, height: hh + 10, rx: e.kind === 'person' ? hh / 2 + 5 : 4 }, g);
-    const iconX = e.kind === 'person' ? x + hh / 2 : x + 26;
+    h('rect', { class: 'focusrule', x: x - 5, y: y - 5, width: w + 10, height: hh + 10, rx: 4 }, g);
+    const iconX = x + 26;
     if (opt.holds) {
       const head = h('g', {}, g);
       h('path', { class: 'icon', d: ICONS[e.kind], transform: `translate(${x + 26} ${y + 32})` }, head);
       h('text', { class: 'name', x: x + 48, y: y + 30 }, head).textContent = opt.name || e.name;
       h('text', { class: 'sub', x: x + 48, y: y + 48 }, head).textContent = e.tech;
-      const rowH = Math.min(36, (hh - 84) / opt.holds.length);
-      const list = h('g', { class: 'lod' }, g);
+      const rowH = Math.min(46, (hh - 72) / opt.holds.length);
+      const list = h('g', { class: 'list' }, g);
       opt.holds.forEach((child, k) => {
         const yy = y + 72 + k * rowH;
         h('path', { class: 'inner', d: `M${x + 14} ${yy}h${w - 28}` }, list);
         const name = el.get(child).name.replace('POST ', '');
         h('text', { class: 'item', x: x + 20, y: yy + rowH / 2 + 4 }, list).textContent = name;
+        const file = el.get(child).evidence?.[0]?.file;
+        if (file) h('text', { class: 'file lod', x: x + 20, y: yy + rowH / 2 + 17 }, list).textContent = file;
       });
-      const count = h('text', { class: 'count', x: x + w / 2, y: y + hh / 2 + 10, 'text-anchor': 'middle' }, g);
+      const count = h('text', { class: 'count far-only', x: x + w / 2, y: y + hh / 2 + 10, 'text-anchor': 'middle' }, g);
       count.textContent = opt.holds.length;
       h('text', { class: 'sub far-only', x: x + w / 2, y: y + hh / 2 + 46, 'text-anchor': 'middle' }, g).textContent = e.id === 'app.web' ? 'screens' : 'routes';
       return { g, box: { x, y, w, h: hh }, e };
     }
     h('path', { class: 'icon', d: ICONS[e.kind] || ICONS.component, transform: `translate(${iconX} ${y + hh / 2})` }, g);
-    const tx = e.kind === 'person' ? x + hh + 6 : x + 48;
+    const tx = x + 48;
     const width = x + w - tx - 10;
     const text = h('g', {}, g);
     const name = h('text', { class: 'name', x: tx, y: 0 }, text);
@@ -215,12 +224,13 @@
     const g = h('g', { class: 'ledger', 'data-screen': 'explained' }, layer);
     h('text', { class: 'th', x, y: y - 14 }, g).textContent = 'THE LEDGER · ILLUSTRATIVE';
     for (let i = 0; i <= 4; i += 1) h('path', { d: `M${x} ${y + i * 62}h${w}`, style: 'stroke:var(--hairline)' }, g);
-    for (let i = 0; i < 4; i += 1) h('text', { x: x + 8, y: y + i * 62 + 39, style: 'font:600 22px var(--serif);fill:var(--muted)' }, g).textContent = i + 1;
+    for (let i = 0; i < 4; i += 1) h('text', { class: 'rank', x: x + 8, y: y + i * 62 + 39, style: 'font:600 22px var(--serif);fill:var(--muted)' }, g).textContent = i + 1;
     SLIPS.forEach(([file, score, why, rank], arrival) => {
       const s = h('g', { class: 'slip', style: `--a:${y + arrival * 62}px;--r:${y + rank * 62}px` }, g);
       h('text', { x: x + 34, y: 27, style: 'font:13px var(--mono)' }, s).textContent = file;
       h('text', { class: 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
       h('text', { class: 'why sub', x: x + 34, y: 47 }, s).textContent = why;
+      if (rank === 1) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
     });
   }
   const setScreen = (mode) => current.layer.querySelector('.ledger')?.setAttribute('data-screen', mode);
@@ -373,10 +383,10 @@
   function addPacket(route, text, type, i) {
     const g = h('g', { class: `packet t-${type}` }, current.layer);
     h('path', { d: SHAPES[type] || SHAPES.request }, g);
-    if (text) h('text', { x: 0, y: 24, 'text-anchor': 'middle' }, g).textContent = text;
-    const packet = { g, path: route.path, len: route.path.getTotalLength(), offset: i * 0.22, error: type === 'error' };
+    if (text && !route.g.querySelector(':scope > text')) h('text', { x: 0, y: 24, 'text-anchor': 'middle' }, g).textContent = text;
+    const packet = { g, path: route.path, route, len: route.path.getTotalLength(), offset: i * 0.22, error: type === 'error' };
     current.packets.push(packet);
-    placePacket(packet, 0.55);
+    placePacket(packet, 0.82);
   }
   function placePacket(p, f) {
     const at = p.path.getPointAtLength(p.len * (p.error ? Math.min(f, 0.55) : f));
@@ -384,7 +394,16 @@
   }
   function loop(now) {
     if (state.motion && !document.hidden && current) {
-      for (const p of current.packets) placePacket(p, ((now / 3200 + p.offset) % 1.25) / 1.25);
+      if (state.story) for (const p of current.packets) placePacket(p, ((now / 3200 + p.offset) % 1.25) / 1.25);
+      else if (current.packets.length && !state.sel && !current.hover) {
+        // A living plate performs its flow one route at a time.
+        const on = Math.floor(now / 2600) % current.packets.length;
+        current.packets.forEach((p, i) => {
+          p.g.style.display = i === on ? '' : 'none';
+          p.route.g.classList.toggle('live', i === on);
+          if (i === on) placePacket(p, Math.min(1, (now % 2600) / 2200));
+        });
+      }
     }
     requestAnimationFrame(loop);
   }
@@ -479,6 +498,8 @@
       if (r.from === id) linked.add(r.to);
       if (r.to === id) linked.add(r.from);
     }
+    current.hover = true;
+    for (const p of current.packets) p.g.style.display = 'none';
     emphasise([id], [...linked]);
     for (const r of current.routes.values()) {
       const m = rel.get(r.spec?.rel);
@@ -525,16 +546,22 @@
   function focusBox(ids) {
     const boxes = ids.map((i) => current.nodes.get(i)?.box).filter(Boolean);
     if (!boxes.length || current.height) return home();
-    const x0 = Math.min(...boxes.map((b) => b.x));
-    const y0 = Math.min(...boxes.map((b) => b.y));
-    const x1 = Math.max(...boxes.map((b) => b.x + b.w));
-    const y1 = Math.max(...boxes.map((b) => b.y + b.h));
-    // Never closer than 70 per cent of the plate, so neighbours stay in view.
-    const w = Math.min(1320, Math.max(x1 - x0 + 360, (y1 - y0 + 220) * (1320 / 656), 1320 * 0.82));
-    const hh = (w * 656) / 1320;
-    const x = Math.max(0, Math.min(1320 - w, (x0 + x1) / 2 - w / 2));
-    const y = Math.max(-8, Math.min(648 - hh, (y0 + y1) / 2 - hh / 2));
-    return [x, y, w, hh];
+    const ledger = views.get(state.view).ledger;
+    if (ledger) boxes.push({ x: ledger.x, y: ledger.y - 30, w: ledger.w, h: 4 * 62 + 30 });
+    const all = [...current.nodes.values()].map((n) => n.box);
+    let [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b.x)) - 64, Math.min(...boxes.map((b) => b.y)) - 40, Math.max(...boxes.map((b) => b.x + b.w)) + 64, Math.max(...boxes.map((b) => b.y + b.h)) + 40];
+    // Grow until every object the window touches is wholly inside it.
+    for (let pass = 0; pass < 6; pass += 1) {
+      const w = Math.max(x1 - x0, (y1 - y0) * (1320 / 656), 1320 * 0.75);
+      const hh = (w * 656) / 1320;
+      const cx = (x0 + x1) / 2;
+      const cy = (y0 + y1) / 2;
+      [x0, y0, x1, y1] = [cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2];
+      const cut = all.filter((b) => b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0 && (b.x < x0 || b.y < y0 || b.x + b.w > x1 || b.y + b.h > y1));
+      if (!cut.length) break;
+      [x0, y0, x1, y1] = [Math.min(x0, ...cut.map((b) => b.x - 12)), Math.min(y0, ...cut.map((b) => b.y - 12)), Math.max(x1, ...cut.map((b) => b.x + b.w + 12)), Math.max(y1, ...cut.map((b) => b.y + b.h + 12))];
+    }
+    return x1 - x0 >= 1240 ? home() : [x0, y0, x1 - x0, y1 - y0];
   }
 
   function renderStep() {
@@ -549,8 +576,15 @@
     emphasise();
     if (step.card) {
       const card = html('div', { id: 'chapter' }, $('#stage'));
-      html('p', { class: 'caps', text: `${story.title} · chapter ${step.ci + 1} of ${story.chapters.length}` }, card);
-      html('h2', { text: step.chapter.title }, card);
+      const many = story.chapters.length > 1;
+      html('p', { class: 'caps', text: many ? `${story.title} · chapter ${step.ci + 1} of ${story.chapters.length}` : `${story.minutes} minute story` }, card);
+      const art = h('svg', { viewBox: '0 0 360 300', 'aria-hidden': 'true' }, card);
+      [2, 0, 3, 1].forEach((len, i) => {
+        h('path', { d: `M0 ${i * 70 + 10}H360`, style: 'stroke:var(--hairline)' }, art);
+        h('rect', { x: 40, y: i * 70 + 22, width: 300, height: 46, rx: 2, style: 'fill:var(--surface);stroke:var(--rule)' }, art);
+        h('path', { d: `M60 ${i * 70 + 39}h${90 + len * 40}M60 ${i * 70 + 52}h70`, style: 'stroke:var(--muted);fill:none' }, art);
+      });
+      html('h2', { text: many ? step.chapter.title : story.title }, card);
       html('p', { text: step.chapter.question }, card);
       html('hr', {}, card);
       $('#title').textContent = '';
@@ -614,17 +648,31 @@
     $('#legend').hidden = false;
     $('#speaker')?.remove();
     $('#chapter')?.remove();
-    if (!p.has('view')) { cover(true); show(A.views[0].id); return; }
+    if (!p.has('view')) { cover(true); show(views.has('containers') ? 'containers' : A.views[0].id); return; }
     cover(false);
     const from = state.from;
     state.from = null;
     show(p.get('view'), { from });
     clearPackets();
+    for (const n of svg.querySelectorAll('.order')) n.remove();
     emphasise();
     // Living plate: the real flow plays along its routes.
     (views.get(state.view).play || []).forEach(([edge, text, type], i) => {
       const r = current.routes.get(edge);
-      if (r) { r.g.classList.add('live'); addPacket(r, text, type || r.type, i); }
+      if (!r) return;
+      if (state.motion) addPacket(r, text, type || r.type, i);
+      else {
+        // At rest the order is numbered instead of coloured.
+        // Take the first spot on the route where the number covers no label.
+        const len = r.path.getTotalLength();
+        const labels = [...svg.querySelectorAll('text')].filter((t) => !t.closest('.stepno, .node') && t.getClientRects().length).map((t) => t.getBBox());
+        const clear = (p) => !labels.some((b) => p.x + 11 > b.x && p.x - 11 < b.x + b.width && p.y + 11 > b.y && p.y - 11 < b.y + b.height);
+        const spots = [0.82, 0.92, 0.68, 0.55, 0.42, 0.3].map((f) => r.path.getPointAtLength(len * f));
+        const at = spots.find(clear) || spots[0];
+        const n = h('g', { class: 'stepno order' }, r.g);
+        h('circle', { cx: at.x, cy: at.y, r: 10 }, n);
+        h('text', { x: at.x, y: at.y + 4 }, n).textContent = i + 1;
+      }
     });
     folio(p.get('sel'));
     if (p.get('sel')) current.nodes.get(p.get('sel'))?.g.classList.add('sel');
@@ -733,21 +781,23 @@
   }
   function drawCover() {
     const art = $('#cover-art');
-    for (let i = 0; i < 9; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       const y = 40 + i * 60;
       const line = h('path', { class: 'draw', d: `M0 ${y}H560`, style: `stroke:var(--hairline);fill:none;--len:560;--i:${i}` }, art);
       line.setAttribute('vector-effect', 'non-scaling-stroke');
     }
-    h('path', { class: 'draw', d: 'M64 20V540', style: 'stroke:var(--rule);fill:none;--len:520;--i:2' }, art);
+    h('path', { class: 'draw', d: 'M64 20V420', style: 'stroke:var(--rule);fill:none;--len:520;--i:2' }, art);
     for (let i = 0; i < 6; i += 1) h('text', { x: 34, y: 80 + i * 60, style: 'font:600 26px var(--serif);fill:var(--muted)', 'text-anchor': 'middle' }, art).textContent = i + 1;
     // Six resume slips that settle from arrival order into ranked order. Widths are decorative, not scores.
     const slips = [3, 0, 5, 1, 4, 2].map((rank, arrival) => {
       const g = h('g', { class: 'slip', style: `transform:translateY(${50 + arrival * 60}px)` }, art);
       h('rect', { x: 80, y: 0, width: 440, height: 44, rx: 2, style: 'fill:var(--surface);stroke:var(--rule)' }, g);
-      h('path', { d: 'M100 16h120M100 28h80', style: 'stroke:var(--muted);fill:none' }, g);
-      h('path', { d: `M270 22h${220 - rank * 30}`, style: `stroke:${rank === 0 ? 'var(--accent)' : 'var(--rule)'};stroke-width:3;fill:none` }, g);
+      h('text', { x: 100, y: 27, style: 'font:14px var(--mono)' }, g).textContent = `resume_${'abcdef'[rank]}.pdf`;
+      h('path', { d: `M270 22h${170 - rank * 22}`, style: `stroke:${rank === 0 ? 'var(--accent)' : 'var(--rule)'};stroke-width:3;fill:none` }, g);
+      h('text', { x: 504, y: 27, 'text-anchor': 'end', style: 'font:600 14px var(--sans)' }, g).textContent = `${[86, 79, 71, 64, 52, 41][rank]}%`;
       return { g, rank };
     });
+    h('text', { x: 520, y: 446, 'text-anchor': 'end', style: 'font:500 12px var(--sans);letter-spacing:.14em;fill:var(--muted)' }, art).textContent = 'ILLUSTRATIVE';
     setTimeout(() => { for (const s of slips) s.g.style.transform = `translateY(${50 + s.rank * 60}px)`; }, state.motion ? 1300 : 0);
   }
 
@@ -760,7 +810,8 @@
   const motionToggle = () => {
     state.motion = !state.motion;
     document.body.classList.toggle('still', !state.motion);
-    for (const p of current.packets) placePacket(p, 0.55);
+    for (const p of current.packets) placePacket(p, 0.82);
+    if (!state.story) route();
   };
   const depthToggle = () => {
     state.plain = !state.plain;
@@ -883,13 +934,15 @@
     const n = ev.target.closest('.node');
     if (!n || state.sel || state.story || n.contains(ev.relatedTarget)) return;
     light(null);
-    for (const [edge] of views.get(state.view).play || []) current.routes.get(edge)?.g.classList.add('live');
+    current.hover = false;
   });
   svg.addEventListener('dblclick', () => fly(home(), 600));
 
   const lead = stories.has('tour') ? 'tour' : A.stories[0].id;
+  if (lead !== 'tour') { $('#begin').textContent = `Begin: ${stories.get(lead).title.toLowerCase()} story`; $('#tour').textContent = 'Story'; }
   $('#begin').addEventListener('click', () => go({ story: lead, step: 1 }));
-  $('#explore').addEventListener('click', () => go({ view: A.views[0].id }));
+  const map = views.has('containers') ? 'containers' : A.views[0].id;
+  $('#explore').addEventListener('click', () => go({ view: map }));
   $('#home').addEventListener('click', () => go({}));
   $('#find').addEventListener('click', () => search(true));
   $('#theme').addEventListener('click', themeToggle);

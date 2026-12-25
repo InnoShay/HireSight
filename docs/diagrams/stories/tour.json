@@ -174,8 +174,8 @@
      "screen": "arrival",
      "packets": [
       {
-       "edge": "api.quickrank->ext.usehost",
-       "label": "model files",
+       "edge": "api.quickrank->rule.similarity",
+       "label": "texts",
        "type": "request"
       }
      ]
@@ -230,7 +230,14 @@
       "api.analysis"
      ],
      "caption": "The explanations arrive, but no rank moves. The score came from similarity alone.",
-     "notes": "An experience bonus exists only in a route that no screen calls."
+     "notes": "An experience bonus exists only in a route that no screen calls.",
+     "packets": [
+      {
+       "edge": "api.analysis->page.results",
+       "label": "reasons",
+       "type": "response"
+      }
+     ]
     }
    ]
   },

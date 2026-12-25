@@ -79,7 +79,7 @@ writeFileSync(join(atlas, 'index.html'), page({ edition: 'repository', elements,
 /* shareable edition: no file paths, no internal material */
 const hidden = new Set(elements.filter((e) => e.audience === 'internal').map((e) => e.id));
 const paths = /(?:^|[\s(])(?:app|lib|firebase|docs)\/[\w./[\]-]+|[\w-]+\.(?:jsx|tsx|mjs|js|ts)\b(?!\))/;
-const clean = (e) => ({ ...e, evidence: [], covers: [], tech: paths.test(e.tech || '') ? '' : e.tech });
+const clean = (e) => ({ ...e, does: e.plain, evidence: [], covers: [], tech: paths.test(e.tech || '') ? '' : e.tech });
 const sViews = views.filter((v) => !v.internal).map((v) => ({
   ...v,
   nodes: v.nodes?.filter((n) => !hidden.has(n[0])),
