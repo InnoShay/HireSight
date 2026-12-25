@@ -1,7 +1,7 @@
 // The slice: the map, one dive and the living heartbeat plate. Hand-placed on a 1320 x 640 sheet.
 const R = (rel, extra = {}) => ({ rel, ...extra });
 
-export default [
+const views = [
   {
     id: 'containers', plate: 2, scope: 'Map', type: 'graph',
     title: 'Two halves: the browser keeps the data, the server does the reading',
@@ -108,3 +108,5 @@ export default [
     play: [['page.dashboard->api.quickrank', ''], ['api.quickrank->rule.similarity', ''], ['store.session->page.results', ''], ['page.results->api.analysis', ''], ['api.analysis->ext.gemini', '']],
   },
 ];
+
+export default views;

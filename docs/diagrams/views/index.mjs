@@ -1,3 +1,4 @@
 import core from './core.mjs';
 
-export default () => [...core].sort((a, b) => a.plate - b.plate);
+const plates = () => [...core].sort((a, b) => a.plate - b.plate);
+export default plates;
