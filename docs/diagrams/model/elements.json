@@ -793,7 +793,7 @@
     }
    ],
    "covers": [],
-   "onFailure": "Sign-in fails with a message; guarded screens cannot open."
+   "onFailure": "Sign-in fails with a message; nobody new can sign in."
   },
   {
    "id": "ext.firestore",
