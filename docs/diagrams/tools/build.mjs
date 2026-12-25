@@ -89,6 +89,7 @@ const paths = /(?:^|[\s(])(?:app|lib|firebase|docs)\/[\w./[\]-]+|[\w-]+\.(?:jsx|
 const clean = (e) => ({ ...e, does: e.plain, evidence: [], covers: [], tech: paths.test(e.tech || '') ? '' : e.tech });
 const sViews = views.filter((v) => !v.internal).map((v) => ({
   ...v,
+  title: v.shareTitle || v.title,
   nodes: v.nodes?.filter((n) => !hidden.has(n[0])),
   rows: v.rows?.filter((r) => !hidden.has(r[0])),
   routes: v.routes?.filter((r) => { const m = relations.find((x) => x.id === r.rel); return !hidden.has(m?.from) && !hidden.has(m?.to); }),

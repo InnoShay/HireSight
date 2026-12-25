@@ -42,7 +42,7 @@
     const floors = view.floors.map(([title, items], f) => {
       const slab = h('path', { class: 'slab' }, under);
       const g = h('g', { class: 'floor' }, layer);
-      const label = h('text', { class: 'th', y: 20 + f * 160 + 24 }, g);
+      const label = h('text', { class: 'th', y: 20 + f * 160 + 24, 'text-anchor': 'end' }, g);
       label.textContent = title.toUpperCase();
       items.forEach(([id, text, col], i) => box(g, nodes, id, 106 + col * 188, 60 + f * 160, 176, 46, text, f * 4 + i));
       return { g, slab, label, items, y: 20 + f * 160 };
@@ -55,12 +55,12 @@
         const y = fl.y + shift(f);
         fl.slab.setAttribute('d', `M${skew} ${y}H1320L${1320 - skew} ${y + 112}H0Z`);
         fl.g.setAttribute('transform', `translate(0 ${shift(f)})`);
-        fl.label.setAttribute('x', skew + 16);
+        fl.label.setAttribute('x', 1304);
       });
       risers.textContent = '';
-      for (const [a, i, b, j] of view.links) {
+      for (const [a, i, b, j, dx = 0] of view.links) {
         const px = 194 + floors[a].items[i][2] * 188;
-        const qx = 194 + floors[b].items[j][2] * 188;
+        const qx = 194 + floors[b].items[j][2] * 188 + dx;
         const py = floors[a].y + 86 + shift(a);
         const qy = floors[b].y + 40 + shift(b);
         // A line that skips a floor turns early, above the floor it passes.
@@ -132,6 +132,7 @@
     plugTimers = [];
     cur.lines.textContent = '';
     cur.say.textContent = '';
+    if ($('#plug-says')) $('#plug-says').textContent = '';
     const parts = views.get('plug').parts.map(([id]) => id);
     const place = (id, row) => {
       const n = cur.nodes.get(id);
@@ -177,9 +178,9 @@
     });
     const words = `${name(off)} is down. ${el.get(off).onFailure || ''} ${hit.note || ''}`;
     X.wrap(h('text', { class: 'say-text', x: 0, y: 628 }, cur.say), words, 1300, 0, 26, 2);
-    const o = $('#outline');
-    o.setAttribute('aria-live', 'polite');
-    html('p', { text: `${words} ${groups.map(([, ids, word]) => ids.map((id) => `${name(id)}: ${word.toLowerCase()}`).join('; ')).join('; ')}` }, o);
+    let o = $('#plug-says');
+    if (!o) { o = html('p', { id: 'plug-says', class: 'sr', 'aria-live': 'polite' }, $('#stage')); }
+    html('span', { text: `${words} ${groups.map(([, ids, word]) => ids.map((id) => `${name(id)}: ${word.toLowerCase()}`).join('; ')).join('; ')}` }, o);
   }
   function tag(n, word) {
     n.g.querySelector('.tag')?.remove();
@@ -217,13 +218,14 @@
     const lens = L.lenses.find((l) => l.id === state.lens);
     svg.querySelectorAll('.lens').forEach((n) => n.remove());
     $('#lensbar')?.remove();
-    if (!lens || state.story) return;
+    if (!lens || state.story || state.view === 'plug') return;
     for (const n of cur.nodes.values()) {
       const word = lensTag(lens, n.e);
       n.g.classList.toggle('dim', !word);
       if (!word || !n.g.querySelector('.body')) continue;
       const g = h('g', { class: 'lens' }, n.g);
-      const t = h('text', { x: n.box.x + n.box.w - 8, y: n.box.y + 4, 'text-anchor': 'end' }, g);
+      const low = n.g.classList.contains('screen');
+      const t = h('text', { x: n.box.x + n.box.w - 8, y: low ? n.box.y + n.box.h + 4 : n.box.y + 4, 'text-anchor': 'end' }, g);
       t.textContent = word.toUpperCase();
       const b = t.getBBox();
       g.insertBefore(h('rect', { x: b.x - 5, y: b.y - 2, width: b.width + 10, height: b.height + 4, rx: 2 }), t);
@@ -335,7 +337,7 @@
       cur.layer.classList.remove('plate-enter', 'assemble');
       void svg.getBoundingClientRect();
       cur.layer.classList.add('assemble');
-      built = setTimeout(() => { cur.layer.classList.remove('assemble'); if (state.view === viewId && !state.story) X.route(); }, after + k * 220 + 1000);
+      built = setTimeout(() => { cur.layer.classList.remove('assemble'); if (state.view === viewId && !state.story && !$('.sheet')) X.route(); }, after + k * 220 + 1000);
     }, 60);
   }
   let orderTimer = 0;
@@ -422,10 +424,13 @@
     const copy = svg.cloneNode(true);
     const src = [svg, ...svg.querySelectorAll('*')];
     const dst = [copy, ...copy.querySelectorAll('*')];
+    // The travelling slip only means something in motion.
+    const moving = [...copy.querySelectorAll('.traveller')];
     src.forEach((n, i) => {
       const s = getComputedStyle(n);
       dst[i].setAttribute('style', STYLE.filter((p) => p !== 'transform' || s.getPropertyValue(p) !== 'none').map((p) => `${p}:${s.getPropertyValue(p)}`).join(';'));
     });
+    moving.forEach((n) => n.remove());
     const [x, y, w, hh] = svg.getAttribute('viewBox').split(' ').map(Number);
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     copy.setAttribute('width', w);
@@ -471,7 +476,7 @@
       }
     };
     group('Set pieces', pieces);
-    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (state.story || !params().has('view')) X.go({ view: 'containers' }); else X.route(); }]));
+    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (l.plate) X.go({ view: l.plate, lens: l.id }); else if (state.story || !params().has('view')) X.go({ view: 'containers', lens: l.id }); else { address(l.id); X.route(); } }]));
     group('More', [['Trace an action', A.edition === 'shareable' ? 'One action across the plates that draw it' : 'One action across the plates that draw it, down to the files', () => trace()], ['Gallery', 'Perform the living plates on a loop (G)', startGallery], ['Save plate as SVG', '', saveSVG], ['Save plate as PNG', '', savePNG]]);
   }
   $('#more').addEventListener('click', tools);

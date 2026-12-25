@@ -1,4 +1,199 @@
 {
+ "rules": [
+  {
+   "cells": [
+    "At least three resumes to rank",
+    "An alert otherwise; a failed upload does not count",
+    "The dashboard; the ranking route has no minimum"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "validResumes.length < 3"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "What Gemini reads",
+    "The first 3,000 characters of the job text and 1,500 of each resume",
+    "The analysis route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "substring(0, 1500)"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Text returned with a ranking",
+    "2,000 characters of each resume; the score uses the full text",
+    "The quick rank route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "substring(0, 2000)"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "Which Gemini key is used",
+    "Up to seven, in turn; the position is in memory, so a restart begins at the first",
+    "Key helper"
+   ],
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "currentKeyIndex"
+    }
+   ],
+   "ref": "rule.keys"
+  },
+  {
+   "cells": [
+    "First sign-up by email",
+    "Writes first name, last name, email, display name and date",
+    "The login page"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "createdAt"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "First sign-in by Google or GitHub",
+    "Writes the profile once, with photo and provider",
+    "The login page"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "providerName"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "Admin figures",
+    "Four counts from your own runs; the percentage badges are fixed text",
+    "The admin page"
+   ],
+   "evidence": [
+    {
+     "file": "app/admin/page.jsx",
+     "symbol": "+12%"
+    }
+   ],
+   "ref": "page.admin"
+  },
+  {
+   "cells": [
+    "Most common skills",
+    "The top eight must-have and good-to-have skills in saved job analyses",
+    "The analytics page"
+   ],
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "good_to_have_skills"
+    }
+   ],
+   "ref": "page.analytics"
+  },
+  {
+   "cells": [
+    "Score bands",
+    "Five bands with gaps between them: a score of 89.5% is counted in none",
+    "The analytics page"
+   ],
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "max: 0.89"
+    }
+   ],
+   "ref": "page.analytics"
+  }
+ ],
+ "absent": [
+  {
+   "cells": [
+    "Password reset",
+    "Not in the product: no screen or call sends a reset link"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithEmailAndPassword"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "Plans, limits or billing",
+    "Not in the product: no quota, payment or upgrade anywhere"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "computeRanking"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Getting an original PDF back",
+    "Not in the product: the file is not stored"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "pdf"
+    }
+   ],
+   "ref": "api.upload"
+  },
+  {
+   "cells": [
+    "Scheduled jobs or a digest send",
+    "Not in the product: nothing runs on a timer"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "weeklyDigest"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Candidate accounts",
+    "Not in the product: only recruiters sign in"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithPopup"
+    }
+   ],
+   "ref": "page.login"
+  }
+ ],
  "claims": [
   {
    "cells": [

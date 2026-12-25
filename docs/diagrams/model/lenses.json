@@ -43,7 +43,8 @@
      "store.users",
      "store.history"
     ]
-   }
+   },
+   "plate": "screens"
   },
   {
    "id": "resume",
@@ -68,7 +69,8 @@
      "api.analyze",
      "ext.gemini",
      "store.history",
-     "ext.firestore"
+     "ext.firestore",
+     "ext.vercel"
     ],
     "Names, scores": [
      "api.notify",

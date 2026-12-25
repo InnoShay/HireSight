@@ -154,6 +154,13 @@ for (const file of ['index.html', 'shareable.html']) {
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(shots, `piece-lens-${id}.png`) });
   }
+  for (const lens of ['Status', 'Trust']) {
+    await page.locator('#more').click();
+    await page.locator('.sheet li button', { hasText: lens }).first().click();
+    await expect(`the Tools sheet does not switch to the ${lens} lens`, () => document.querySelector('#lensbar') !== null);
+    await page.waitForTimeout(200);
+    if (!(await page.locator('#lensbar').textContent()).includes(lens)) errors.push(`interaction: lens ${lens} is not the one shown`);
+  }
   await page.evaluate(() => { window.atlas.state.lens = null; window.atlas.go({ view: 'exploded', flat: 1 }); });
   await expect('exploded view does not fold', () => window.atlas.state.view === 'exploded' && document.querySelector('#orderbar').textContent === 'Lift apart');
   await page.waitForTimeout(1500);

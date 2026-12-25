@@ -177,3 +177,6 @@ body.story .packet text,body.story .row text{font-size:17px}
 .hops code{display:block;font:12.5px var(--mono);color:var(--muted)}.sheet .hops li button{width:auto;height:auto;padding:4px 10px;margin:8px 8px 0 0;font-size:13px}
 body.gallery #hints{visibility:hidden}
 .sheet .hops li button{display:inline-block;border:1px solid var(--hairline);border-radius:3px;padding:4px 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.still .traveller{display:none}
+@media (prefers-reduced-motion:reduce){.traveller{display:none}}
