@@ -96,6 +96,15 @@
     }
     h('rect', { class: 'focusrule', x: x - 5, y: y - 5, width: w + 10, height: hh + 10, rx: 4 }, g);
     const iconX = x + 26;
+    if (opt.fields) {
+      h('path', { class: 'icon', d: ICONS[e.kind], transform: `translate(${x + 26} ${y + 30})` }, g);
+      h('text', { class: 'name', x: x + 48, y: y + 35 }, g).textContent = opt.name || e.name;
+      opt.fields.forEach((field, k) => {
+        h('path', { class: 'inner', d: `M${x + 14} ${y + 58 + k * 36}h${w - 28}` }, g);
+        h('text', { class: 'item', x: x + 20, y: y + 81 + k * 36 }, g).textContent = field;
+      });
+      return { g, box: { x, y, w, h: hh }, e };
+    }
     if (opt.holds) {
       const head = h('g', {}, g);
       h('path', { class: 'icon', d: ICONS[e.kind], transform: `translate(${x + 26} ${y + 32})` }, head);
@@ -112,8 +121,8 @@
         if (file) h('text', { class: 'file lod', x: x + 20, y: opt.row ? yy + 24 : yy + rowH / 2 + 17 }, list).textContent = file;
       });
       const count = h('text', { class: 'count far-only', x: x + w / 2, y: y + hh / 2 + 10, 'text-anchor': 'middle' }, g);
-      count.textContent = opt.holds.length;
-      h('text', { class: 'sub far-only', x: x + w / 2, y: y + hh / 2 + 46, 'text-anchor': 'middle' }, g).textContent = e.id === 'app.web' ? 'screens' : 'routes';
+      count.textContent = opt.holds.length || '';
+      h('text', { class: 'sub far-only', x: x + w / 2, y: y + hh / 2 + 46, 'text-anchor': 'middle' }, g).textContent = opt.holds.length ? (e.id === 'app.web' ? 'screens' : 'routes') : '';
       return { g, box: { x, y, w, h: hh }, e };
     }
     h('path', { class: 'icon', d: ICONS[e.kind] || ICONS.component, transform: `translate(${iconX} ${y + hh / 2})` }, g);
@@ -301,6 +310,46 @@
         if (relId) routes.set(relId, route);
       });
       return { nodes, routes };
+    },
+
+    journey(view, layer) {
+      const nodes = new Map();
+      const gap = 1320 / view.stations.length;
+      h('path', { class: 'lane', d: `M${gap / 2} 300H${1320 - gap / 2}`, style: 'stroke:var(--rule);stroke-width:3' }, layer);
+      view.stations.forEach(([id, name, does, rub], i) => {
+        const x = i * gap + gap / 2;
+        const g = h('g', { class: 'node station', style: `--i:${i}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${name}. ${does}. ${rub}` }, layer);
+        h('circle', { class: 'body', cx: x, cy: 300, r: 15 }, g);
+        h('text', { class: 'item', x, y: 305, 'text-anchor': 'middle' }, g).textContent = i + 1;
+        h('text', { class: 'name', x, y: 190, 'text-anchor': 'middle' }, g).textContent = name;
+        wrap(h('text', { class: 'sub', x, y: 222, 'text-anchor': 'middle' }, g), does, gap - 30, x, 19, 3);
+        h('path', { class: 'inner', d: `M${x} 320V366` }, g);
+        wrap(h('text', { class: 'note', x, y: 390, 'text-anchor': 'middle' }, g), rub, gap - 34, x, 20, 4);
+        nodes.set(id, { g, box: { x: i * gap, y: 160, w: gap, h: 300 }, e: el.get(id) });
+      });
+      h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = 'WHAT THE RECRUITER DOES';
+      h('text', { class: 'th', x: 0, y: 476 }, layer).textContent = 'WHERE IT RUBS';
+      return { nodes, routes: new Map() };
+    },
+
+    screens(view, layer) {
+      const nodes = new Map();
+      view.screens.forEach(([id, name, blocks, order], i) => {
+        const x = (i % 4) * 340;
+        const y = Math.floor(i / 4) * 216;
+        const g = h('g', { class: 'node screen', style: `--i:${i}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${name} screen` }, layer);
+        h('text', { class: 'name', x, y: y + 16 }, g).textContent = order ? `${order} · ${name}` : name;
+        h('rect', { class: 'body', x, y: y + 26, width: 300, height: 176, rx: 4 }, g);
+        const unit = 164 / blocks.reduce((s, b) => s + b[1], 0);
+        let top = y + 32;
+        for (const [text, size] of blocks) {
+          h('rect', { class: 'inner', x: x + 8, y: top, width: 284, height: size * unit - 5, rx: 2 }, g);
+          h('text', { class: 'item', x: x + 18, y: top + (size * unit - 5) / 2 + 5 }, g).textContent = text;
+          top += size * unit;
+        }
+        nodes.set(id, { g, box: { x, y, w: 300, h: 202 }, e: el.get(id) });
+      });
+      return { nodes, routes: new Map() };
     },
 
     table(view, layer) {
@@ -759,14 +808,17 @@
       ...A.views.map((v) => ({ text: v.title, hint: `plate · ${v.scope}`, go: { view: v.id } })),
       ...A.stories.map((s) => ({ text: s.title, hint: 'story', go: { story: s.id, step: 1 } })),
       ...A.elements.flatMap((e) => {
-        const v = A.views.find((w) => (w.nodes || w.rows || []).some((n) => n[0] === e.id));
+        // Prefer a drawing of the thing over a table row about it.
+        const v = A.views.find((w) => (w.nodes || []).some((n) => n[0] === e.id)) || A.views.find((w) => (w.lanes || []).includes(e.id) || [w.rows, w.stations, w.screens].some((list) => (list || []).some((n) => n[0] === e.id)));
         return v ? [{ text: e.name, hint: e.kind, go: { view: v.id, sel: e.id } }] : [];
       }),
     ];
     const pick = (e) => { box.hidden = true; go(e.go); };
     const paint = () => {
       const q = input.value.trim().toLowerCase();
-      hits = entries.filter((e) => `${e.text} ${e.hint}`.toLowerCase().includes(q)).slice(0, 8);
+      // Things whose name matches come before plates that only mention them.
+      const rank = (e) => (e.go.sel && e.text.toLowerCase().includes(q) ? 0 : 1);
+      hits = entries.filter((e) => `${e.text} ${e.hint}`.toLowerCase().includes(q)).sort((a, b) => (q ? rank(a) - rank(b) : 0)).slice(0, 8);
       list.textContent = '';
       hits.forEach((e, i) => {
         const b = html('button', { class: i === on ? 'on' : '', on: { click: () => pick(e) } }, html('li', {}, list));

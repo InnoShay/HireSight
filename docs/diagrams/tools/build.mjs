@@ -45,15 +45,15 @@ stories = stories.filter(ready);
 for (const s of stories) for (const c of s.chapters) for (const step of c.steps) {
   const v = views.find((x) => x.id === step.view);
   if (!v) { errors.push(`${s.id}: no plate ${step.view}`); continue; }
-  const drawn = new Set([...(v.nodes || []).map((n) => n[0]), ...(v.lanes || []), ...(v.rows || []).map((r) => r[0])]);
+  const drawn = new Set([...(v.nodes || []).map((n) => n[0]), ...(v.lanes || []), ...(v.rows || []).map((r) => r[0]), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0])]);
   for (const id of [...step.focus, ...(step.reveal || [])]) if (!drawn.has(id)) errors.push(`${s.id}: ${step.view} does not draw ${id}`);
   const edges = new Set([...(v.routes || []).map((r) => r.rel), ...(v.messages || []).map((m) => m[4])]);
   for (const p of step.packets || []) if (!edges.has(p.edge)) errors.push(`${s.id}: ${step.view} has no route ${p.edge}`);
 }
 const ids = new Set(elements.map((e) => e.id));
-for (const v of views) for (const n of [...(v.nodes || []).map((x) => x[0]), ...(v.lanes || [])]) if (!ids.has(n)) errors.push(`${v.id}: unknown element ${n}`);
+for (const v of views) for (const n of [...(v.nodes || []).map((x) => x[0]), ...(v.lanes || []), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0])]) if (!ids.has(n)) errors.push(`${v.id}: unknown element ${n}`);
 /* every modelled thing appears on some plate */
-const shown = new Set(views.flatMap((v) => [...(v.nodes || []).map((n) => n[0]), ...(v.lanes || []), ...(v.rows || []).map((r) => r[0])]));
+const shown = new Set(views.flatMap((v) => [...(v.nodes || []).map((n) => n[0]), ...(v.lanes || []), ...(v.rows || []).map((r) => r[0]), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0])]));
 const unshown = elements.filter((e) => !shown.has(e.id)).map((e) => e.id);
 if (complete && unshown.length) errors.push(`not on any plate: ${unshown.join(', ')}`);
 if (errors.length) { console.error(`BUILD FAILED\n - ${[...new Set(errors)].join('\n - ')}`); process.exit(1); }
