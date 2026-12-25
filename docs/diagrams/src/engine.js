@@ -137,7 +137,7 @@
       const sub = h('text', { class: 'sub', x: tx, y: height + 1 }, text);
       height += wrap(sub, subText, width, tx, 16, 3) * 16 + 1;
     }
-    if (e.status !== 'built') {
+    if (e.status !== 'built' && !opt.inline) {
       const st = h('text', { class: 'stat', x: tx, y: height + 2 }, text);
       st.textContent = e.kind === 'gap' ? 'NOT BUILT' : e.status.toUpperCase();
       height += 15;
@@ -240,6 +240,7 @@
       h('text', { class: 'fn', x: x + 34, y: 27 }, s).textContent = file;
       h('text', { class: 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
       h('text', { class: 'why sub', x: x + 34, y: 47 }, s).textContent = why;
+      h('text', { class: 'fail sub', x: x + 34, y: 47 }, s).textContent = 'Analysis complete.';
       if (rank === 2) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
     });
   }
@@ -328,8 +329,8 @@
         wrap(h('text', { class: 'note', x, y: 412, 'text-anchor': 'middle' }, g), rub, gap - 34, x, 20, 4);
         nodes.set(id, { g, box: { x: i * gap, y: 160, w: gap, h: 300 }, e: el.get(id) });
       });
-      h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = 'WHAT THE RECRUITER DOES';
-      h('text', { class: 'th', x: 0, y: 372 }, layer).textContent = 'WHERE IT RUBS';
+      h('text', { class: 'th', x: 0, y: 130 }, layer).textContent = view.headings?.[0] || 'WHAT THE RECRUITER DOES';
+      h('text', { class: 'th', x: 0, y: 372 }, layer).textContent = view.headings?.[1] || 'WHERE IT RUBS';
       return { nodes, routes: new Map() };
     },
 
@@ -505,11 +506,12 @@
 
   function show(id, { from = null, enter = true } = {}) {
     const view = views.get(id) || A.views[0];
-    const changed = state.view !== view.id || !current;
+    const key = `${view.id} `;
+    const changed = state.view !== view.id || !current || current.key !== key;
     if (changed) {
       svg.textContent = '';
       const layer = h('g', { class: enter && state.motion ? 'plate-enter' : '' }, svg);
-      current = { layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
+      current = { key, layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
       state.view = view.id;
       const start = from ? [660 - 660 * 1.35, 320 - 320 * 1.35, 1320 * 1.35, 656 * 1.35] : home();
       setBox(start);
@@ -556,7 +558,8 @@
 
   /* ---------- map: hover, select, dive ---------- */
   function light(id) {
-    if (state.story) return;
+    // Lenses and the pulled plug own the dimming.
+    if (state.story || state.lens || state.view === 'plug') return;
     if (!id) { emphasise(); return; }
     const linked = new Set([id]);
     for (const r of A.relations) {
@@ -592,6 +595,7 @@
     const on = A.views.filter((v) => v.id !== state.view && (v.nodes || v.rows || []).some((n) => n[0] === id));
     if (on.length) row('Related plates', (d) => { for (const v of on) html('button', { class: 'link', text: v.scope, on: { click: () => go({ view: v.id }) } }, d); });
     if (e.evidence?.length && !state.plain) row('Evidence', (d) => { for (const ev of e.evidence) html('code', { text: `${ev.file} · ${ev.symbol}` }, d); });
+    if (A.lenses?.impact[id]) html('button', { class: 'link', text: 'Take it offline', on: { click: () => go({ view: 'plug', off: id }) } }, box).style.marginTop = '20px';
     if (A.meta.stale.includes(id)) row('Out of date', (d) => d.append('The evidence file changed after this was verified.'));
   }
 
@@ -619,7 +623,7 @@
     if (!boxes.length || current.height || views.get(state.view).type !== 'graph') return home();
     const ledger = views.get(state.view).ledger;
     if (ledger) boxes.push({ x: ledger.x, y: ledger.y - 30, w: ledger.w, h: 4 * 62 + 30 });
-    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
+    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note, .route > text')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
     let [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b.x)) - 64, Math.min(...boxes.map((b) => b.y)) - 40, Math.max(...boxes.map((b) => b.x + b.w)) + 64, Math.max(...boxes.map((b) => b.y + b.h)) + 40];
     // Grow until every object the window touches is wholly inside it.
     for (let pass = 0; pass < 6; pass += 1) {
@@ -632,7 +636,7 @@
       if (!cut.length) break;
       [x0, y0, x1, y1] = [Math.min(x0, ...cut.map((b) => b.x - 12)), Math.min(y0, ...cut.map((b) => b.y - 12)), Math.max(x1, ...cut.map((b) => b.x + b.w + 12)), Math.max(y1, ...cut.map((b) => b.y + b.h + 12))];
     }
-    return x1 - x0 >= 1240 ? home() : [x0, y0, x1 - x0, y1 - y0];
+    return x1 - x0 >= 1240 ? home() : [x0, y0, x1 - x0, y1 - y0].map(Math.round);
   }
 
   function renderStep() {
@@ -700,6 +704,7 @@
     const p = new URLSearchParams(location.hash.slice(1));
     const sheet = $('.sheet');
     if (sheet) sheet.remove();
+    queueMicrotask(() => dispatchEvent(new Event('atlas:shown')));
     if (p.has('story') && stories.has(p.get('story'))) {
       cover(false);
       state.story = p.get('story');
@@ -904,7 +909,7 @@
     const sheet = html('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Keys' }, document.body);
     html('h2', { text: 'Keys' }, sheet);
     const dl = html('dl', {}, sheet);
-    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['?', 'This help']]) {
+    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['L', 'Lenses, set pieces, trace, export'], ['I', 'Pull the plug'], ['X', 'Exploded view, lift or fold'], ['G', 'Gallery'], ['?', 'This help']]) {
       html('dt', { class: 'caps', text: k }, dl);
       html('dd', { text: v }, dl);
     }
@@ -944,6 +949,7 @@
 
   function activate(id) {
     if (!id || state.story) return;
+    if (window.atlas.onActivate?.(id)) return;
     if (!dive(id)) go({ view: state.view, sel: id });
   }
 
@@ -1051,5 +1057,5 @@
   document.body.classList.toggle('still', !state.motion);
   $('#verified').textContent = `Verified against commit ${A.meta.commit} on ${A.meta.verified}${A.meta.stale.length ? ` · ${A.meta.stale.length} items out of date` : ''}`;
   document.fonts.ready.then(() => { drawCover(); route(); requestAnimationFrame(loop); document.body.dataset.ready = '1'; });
-  window.atlas = { go, state };
+  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
 })();

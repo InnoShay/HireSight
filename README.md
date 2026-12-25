@@ -394,3 +394,15 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 **© 2025 HireSight by Team InnoShay. All rights reserved.**
 
 </div>
+
+## The Atlas: a map of this project
+
+`docs/diagrams/index.html` is a self-contained, offline map of the product: open it in a browser and press **Begin the tour**, or **Explore the map**. Arrow keys drive a story, `Ctrl/Cmd+K` searches, `?` lists the keys. Press `L` for lenses, set pieces and trace, `I` to pull the plug, `X` for the exploded view, `G` for the gallery. `shareable.html` is for outsiders: no file paths and no internal plates, lens or engineer story.
+
+Rebuild and check it after changing the product:
+
+```bash
+cd docs/diagrams && npm ci && npx playwright install chromium && npm run atlas
+```
+
+The build reports items whose source files changed since they were last verified. `npm run export` writes SVG, PNG, a PDF handbook, filmstrips and a tour video to `docs/diagrams/exports/`. Because `/docs/diagrams/` is ignored (so the product build skips it), add new files there with `git add -f`.

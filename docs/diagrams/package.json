@@ -7,6 +7,7 @@
     "check": "node tools/check-model.mjs",
     "build": "node tools/build.mjs --complete",
     "test": "node tests/browser.mjs",
+    "export": "node tools/export.mjs",
     "atlas": "npm run inventory && npm run check && npm run build && npm test"
   },
   "devDependencies": {

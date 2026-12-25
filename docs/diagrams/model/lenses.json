@@ -1,0 +1,220 @@
+{
+ "lenses": [
+  {
+   "id": "status",
+   "name": "Status",
+   "says": "What is built, and what is only partly there."
+  },
+  {
+   "id": "where",
+   "name": "Where it runs",
+   "says": "In the browser, on the product’s server, or at an outside service."
+  },
+  {
+   "id": "trust",
+   "name": "Trust",
+   "says": "Which screens need sign-in, and which services belong to other companies.",
+   "tags": {
+    "Needs sign-in": [
+     "page.dashboard",
+     "page.results",
+     "page.history",
+     "page.analytics",
+     "page.admin",
+     "page.settings",
+     "page.help"
+    ],
+    "Open to anyone": [
+     "page.landing",
+     "page.login",
+     "page.contact",
+     "page.terms",
+     "page.privacy"
+    ],
+    "Outside party": [
+     "ext.fireauth",
+     "ext.firestore",
+     "ext.gemini",
+     "ext.usehost",
+     "ext.gmail",
+     "ext.web3forms",
+     "ext.watson",
+     "ext.vercel",
+     "store.users",
+     "store.history"
+    ]
+   },
+   "plate": "screens"
+  },
+  {
+   "id": "resume",
+   "name": "Resume data",
+   "says": "What holds or receives resume text, and what only sees names or scores.",
+   "tags": {
+    "Resume text": [
+     "app.web",
+     "app.server",
+     "page.dashboard",
+     "api.upload",
+     "api.quickrank",
+     "rule.similarity",
+     "rule.duplicate",
+     "store.session",
+     "page.results",
+     "page.history",
+     "page.analytics",
+     "page.admin",
+     "page.settings",
+     "api.analysis",
+     "api.analyze",
+     "ext.gemini",
+     "store.history",
+     "ext.firestore",
+     "ext.vercel"
+    ],
+    "Names, scores": [
+     "api.notify",
+     "ext.gmail"
+    ]
+   }
+  },
+  {
+   "id": "tests",
+   "name": "Test coverage",
+   "says": "The repository has no automated tests, so nothing here is covered.",
+   "all": "No tests",
+   "internal": true,
+   "kinds": [
+    "page",
+    "component",
+    "endpoint",
+    "rule"
+   ]
+  },
+  {
+   "id": "cost",
+   "name": "Cost drivers",
+   "says": "What grows with use. No prices or volumes are known.",
+   "tags": {
+    "Model calls": [
+     "ext.gemini",
+     "api.analysis",
+     "api.optimize",
+     "api.analyze"
+    ],
+    "Server time": [
+     "api.quickrank",
+     "api.upload"
+    ],
+    "Grows with runs": [
+     "ext.firestore",
+     "store.history"
+    ],
+    "Fetched each time": [
+     "ext.usehost"
+    ]
+   }
+  }
+ ],
+ "impact": {
+  "ext.gemini": {
+   "stops": [
+    "api.analysis",
+    "api.optimize"
+   ],
+   "degrades": [
+    "page.results",
+    "api.analyze"
+   ],
+   "keeps": [
+    "api.quickrank",
+    "page.history"
+   ]
+  },
+  "ext.usehost": {
+   "stops": [
+    "api.quickrank",
+    "api.analyze"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.upload",
+    "page.history"
+   ]
+  },
+  "ext.fireauth": {
+   "stops": [
+    "page.login"
+   ],
+   "degrades": [],
+   "keeps": [
+    "page.landing",
+    "page.contact"
+   ],
+   "note": "Screens behind sign-in need a session, so new visitors cannot reach them."
+  },
+  "ext.firestore": {
+   "stops": [
+    "page.history",
+    "page.analytics",
+    "api.notify"
+   ],
+   "degrades": [
+    "page.results",
+    "page.login"
+   ],
+   "keeps": [
+    "api.quickrank"
+   ]
+  },
+  "ext.gmail": {
+   "stops": [
+    "api.notify"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank",
+    "page.results"
+   ]
+  },
+  "ext.web3forms": {
+   "stops": [
+    "page.contact"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank"
+   ]
+  },
+  "ext.watson": {
+   "stops": [
+    "ui.chat"
+   ],
+   "degrades": [],
+   "keeps": [
+    "api.quickrank",
+    "page.results"
+   ]
+  },
+  "ext.vercel": {
+   "stops": [
+    "page.landing",
+    "page.login",
+    "page.dashboard",
+    "page.results",
+    "page.history",
+    "page.analytics",
+    "page.contact",
+    "ui.chat",
+    "api.upload",
+    "api.quickrank",
+    "api.analysis",
+    "api.optimize",
+    "api.analyze",
+    "api.notify"
+   ],
+   "degrades": [],
+   "keeps": []
+  }
+ }
+}

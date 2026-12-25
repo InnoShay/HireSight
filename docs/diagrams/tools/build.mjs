@@ -51,7 +51,7 @@ for (const s of stories) for (const c of s.chapters) for (const step of c.steps)
   for (const p of step.packets || []) if (!edges.has(p.edge)) errors.push(`${s.id}: ${step.view} has no route ${p.edge}`);
 }
 const ids = new Set(elements.map((e) => e.id));
-for (const v of views) for (const n of [...(v.nodes || []).map((x) => x[0]), ...(v.lanes || []), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0])]) if (!ids.has(n)) errors.push(`${v.id}: unknown element ${n}`);
+for (const v of views) for (const n of [...(v.nodes || []).map((x) => x[0]), ...(v.lanes || []), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0]), ...[...(v.externals || []), ...(v.parts || [])].map((s) => s[0]), ...(v.floors || []).flatMap((f) => f[1].map((s) => s[0]))]) if (!ids.has(n)) errors.push(`${v.id}: unknown element ${n}`);
 /* every modelled thing appears on some plate */
 const shown = new Set(views.flatMap((v) => [...(v.nodes || []).map((n) => n[0]), ...(v.lanes || []), ...(v.rows || []).map((r) => r[0]), ...(v.stations || []).map((s) => s[0]), ...(v.screens || []).map((s) => s[0])]));
 const unshown = elements.filter((e) => !shown.has(e.id)).map((e) => e.id);
@@ -69,12 +69,19 @@ function page(data) {
   const payload = JSON.stringify(data).replace(/</g, '\\u003c');
   const shell = read('src/shell.html');
   return shell.replace('/*STYLE*/', () => `${fonts}\n${read('src/tokens.css')}\n${read('src/style.css')}`)
-    .replace('/*DATA*/', () => `window.ATLAS=${payload}`).replace('/*ENGINE*/', () => read('src/engine.js'));
+    .replace('/*DATA*/', () => `window.ATLAS=${payload}`).replace('/*ENGINE*/', () => `${read('src/engine.js')}\n${read('src/extras.js')}`);
+}
+const lenses = json('model/lenses.json');
+{
+  const known = new Set(elements.map((e) => e.id));
+  const named = [...lenses.lenses.flatMap((l) => Object.values(l.tags || {}).flat()), ...Object.entries(lenses.impact).flatMap(([k, v]) => [k, ...v.stops, ...v.degrades, ...v.keeps])];
+  const bad = named.filter((id) => !known.has(id));
+  if (bad.length) { console.error(`BUILD FAILED: lenses name unknown ${bad.join(', ')}`); process.exit(1); }
 }
 const meta = { commit: verified.commit, verified: verified.date, stale };
 
 /* repository edition: everything that is public */
-writeFileSync(join(atlas, 'index.html'), page({ edition: 'repository', elements, relations, views, stories, meta }));
+writeFileSync(join(atlas, 'index.html'), page({ edition: 'repository', elements, relations, views, stories, lenses, meta }));
 
 /* shareable edition: no file paths, no internal material */
 const hidden = new Set(elements.filter((e) => e.audience === 'internal').map((e) => e.id));
@@ -82,8 +89,10 @@ const paths = /(?:^|[\s(])(?:app|lib|firebase|docs)\/[\w./[\]-]+|[\w-]+\.(?:jsx|
 const clean = (e) => ({ ...e, does: e.plain, evidence: [], covers: [], tech: paths.test(e.tech || '') ? '' : e.tech });
 const sViews = views.filter((v) => !v.internal).map((v) => ({
   ...v,
+  title: v.shareTitle || v.title,
+  // Lists of open defects stay out of the edition for outsiders, as do the two rules rows that are only defects.
   nodes: v.nodes?.filter((n) => !hidden.has(n[0])),
-  rows: v.rows?.filter((r) => !hidden.has(r[0])),
+  rows: v.rows?.filter((r) => !hidden.has(r[0]) && !(v.id === 'rules' && ['Score bands', 'Admin figures'].includes(r[1]))),
   routes: v.routes?.filter((r) => { const m = relations.find((x) => x.id === r.rel); return !hidden.has(m?.from) && !hidden.has(m?.to); }),
 }));
 const sStories = stories.filter((s) => s.audience !== 'engineer').map((s) => ({
@@ -91,7 +100,7 @@ const sStories = stories.filter((s) => s.audience !== 'engineer').map((s) => ({
   chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.filter((t) => sViews.some((v) => v.id === t.view) && !t.focus.some((f) => hidden.has(f))).map((t) => ({ ...t, notes: paths.test(t.notes || '') ? '' : t.notes })) })).filter((c) => c.steps.length),
 }));
 for (const view of sViews) if (view.legend) view.legend = view.legend.replace('Zoom in for source files · ', '');
-const shareable = page({ edition: 'shareable', elements: elements.filter((e) => !hidden.has(e.id)).map(clean), relations: relations.filter((r) => !hidden.has(r.from) && !hidden.has(r.to)).map((r) => ({ ...r, evidence: [] })), views: sViews, stories: sStories, meta: { ...meta, stale: [] } });
+const shareable = page({ edition: 'shareable', elements: elements.filter((e) => !hidden.has(e.id)).map(clean), relations: relations.filter((r) => !hidden.has(r.from) && !hidden.has(r.to)).map((r) => ({ ...r, evidence: [] })), views: sViews, stories: sStories, lenses: { ...lenses, lenses: lenses.lenses.filter((l) => !l.internal) }, meta: { ...meta, stale: [] } });
 const data = shareable.slice(shareable.indexOf('window.ATLAS='), shareable.indexOf('/* HireSight Atlas engine'));
 const tracked = execFileSync('git', ['-C', root, 'ls-files', 'app', 'lib', 'firebase'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const leaked = tracked.filter((f) => data.includes(f));
@@ -100,7 +109,7 @@ writeFileSync(join(atlas, 'shareable.html'), shareable);
 
 if (overlayDir && existsSync(join(overlayDir, 'overlay.mjs'))) {
   const overlay = (await import(pathToFileURL(join(overlayDir, 'overlay.mjs')))).default({ elements, relations, views, stories });
-  writeFileSync(join(overlayDir, 'internal.html'), page({ edition: 'internal', ...overlay, meta }));
+  writeFileSync(join(overlayDir, 'internal.html'), page({ edition: 'internal', lenses, ...overlay, meta }));
   console.log(`internal edition written to ${join(overlayDir, 'internal.html')}`);
 }
 console.log(`BUILD PASSED: ${views.length} plates, ${stories.length} stories, ${unshown.length} modelled items not yet on a plate${skipped.length ? `, ${skipped.length} stories waiting for plates` : ''}.`);

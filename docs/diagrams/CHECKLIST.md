@@ -62,3 +62,14 @@ E = essential, S = supporting, private = built only in the internal edition (fro
 | Retrieval, agent loop, evaluation, ML pipeline | skip | None exist |
 | Analytics events, billing, flags, offline sync, hardware, tenancy | skip | None exist; per-account history is on `data` |
 | Admin tools | S | `screens` |
+
+## Set pieces and tools
+| Item | Mark | Plate / note |
+|---|---|---|
+| Heartbeat, dive, exploded view | E | `heartbeat`, `exploded` |
+| Ride the request, assembly | S | Tools sheet |
+| Pull the plug | E | `plug` |
+| Two product-specific set pieces | E | `one-resume`, `order` |
+| Trust lens | S | Sign-in screens and outside parties. Findings stay out of the public edition |
+| Rules, results behaviour, things that do not exist | E | `rules`, `results`, `behaviour`, `absent` |
+| Time-lapse | skip | History does not show the architecture growing |

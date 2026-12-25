@@ -1,4 +1,425 @@
 {
+ "rules": [
+  {
+   "cells": [
+    "At least three resumes to rank",
+    "An alert otherwise; a failed upload does not count",
+    "The dashboard; the ranking route has no minimum"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "validResumes.length < 3"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "A scanned PDF with no text",
+    "It uploads and counts toward the three, then is left out of the ranking without a notice",
+    "Upload and quick rank routes"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "validResumes"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "What the analysis sends to Gemini",
+    "The first 3,000 characters of the job text and 1,500 of each resume",
+    "The analysis route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "substring(0, 1500)"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Text returned with a ranking",
+    "2,000 characters of each resume; the score uses the full text",
+    "The quick rank route"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "substring(0, 2000)"
+    }
+   ],
+   "ref": "api.quickrank"
+  },
+  {
+   "cells": [
+    "Which Gemini key is used",
+    "Up to seven, in turn; the position is in memory, so a restart begins at the first",
+    "Key helper"
+   ],
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "currentKeyIndex"
+    }
+   ],
+   "ref": "rule.keys"
+  },
+  {
+   "cells": [
+    "First sign-up by email",
+    "Writes first name, last name, email, display name and date",
+    "The login page"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "createdAt"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "First sign-in by Google or GitHub",
+    "Writes the profile once, with photo and provider",
+    "The login page"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "providerName"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "Admin figures",
+    "Four counts from your own runs; the percentage badges are fixed text",
+    "The admin page"
+   ],
+   "evidence": [
+    {
+     "file": "app/admin/page.jsx",
+     "symbol": "+12%"
+    }
+   ],
+   "ref": "page.admin"
+  },
+  {
+   "cells": [
+    "Most common skills",
+    "The top eight must-have and good-to-have skills in saved job analyses",
+    "The analytics page"
+   ],
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "good_to_have_skills"
+    }
+   ],
+   "ref": "page.analytics"
+  },
+  {
+   "cells": [
+    "Score bands",
+    "Five bands with gaps between them: a score of 89.5% is counted in none",
+    "The analytics page"
+   ],
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "max: 0.89"
+    }
+   ],
+   "ref": "page.analytics"
+  }
+ ],
+ "results": [
+  {
+   "cells": [
+    "Explaining a ranking",
+    "One Gemini call for the whole group, not one per candidate"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "candidates.map"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Comparing candidates",
+    "Two at a time, from what is already loaded; nothing is analysed again"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "toggleCompare"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Must-Have Skill Match Rate",
+    "The share of candidates whose count of matched keywords is at least half the count of must-have skills; it does not check which skills"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "Must-Have Skill Match Rate"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "CSV and PDF reports",
+    "Made in the browser from the loaded results; no server route"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "exportPDF"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Summary email",
+    "Subject uses the job title the model infers; lists the top five and the total count"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "job_title"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Theme choice",
+    "Kept in this browser only; it does not follow the account"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/ThemeToggle.jsx",
+     "symbol": "localStorage"
+    }
+   ],
+   "ref": "page.settings"
+  }
+ ],
+ "behaviour": [
+  {
+   "cells": [
+    "A ranking request fails",
+    "A browser alert; the job text and uploads stay on screen, so Rank can be pressed again"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "Ranking failed"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Refreshing Results after the analysis",
+    "The full results are read back from tab storage; nothing is asked again"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "needsAiAnalysis"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "History while it is open",
+    "Read once when the page opens; a run saved elsewhere appears only after a reload"
+   ],
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "getDocs"
+    }
+   ],
+   "ref": "page.history"
+  },
+  {
+   "cells": [
+    "Removing saved runs",
+    "All at once from Settings, or with the account; a single run cannot be deleted"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Changing your name",
+    "Written to the Firestore profile and to the Firebase sign-in record"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "updateProfile"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "No email credentials on the server",
+    "The email route answers with an error that is only logged; the ranking and saved run are unaffected"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "EMAIL_USER"
+    }
+   ],
+   "ref": "api.notify"
+  },
+  {
+   "cells": [
+    "Pointing a copy at another Firebase project",
+    "The public values are built into the browser bundle, so change them and rebuild"
+   ],
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "NEXT_PUBLIC_FIREBASE_PROJECTID"
+    }
+   ],
+   "ref": "page.login"
+  }
+ ],
+ "absent": [
+  {
+   "cells": [
+    "Candidate stages (shortlisted, rejected)",
+    "Not in the product: a saved candidate has no status"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "saveToHistory"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Deleting one saved run",
+    "Not in the product: history is removed all at once"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Live updates between tabs or devices",
+    "Not in the product: pages read once when opened"
+   ],
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "getDocs"
+    }
+   ],
+   "ref": "page.history"
+  },
+  {
+   "cells": [
+    "Password reset",
+    "Not in the product: no screen or call sends a reset link"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithEmailAndPassword"
+    }
+   ],
+   "ref": "page.login"
+  },
+  {
+   "cells": [
+    "Plans, limits or billing",
+    "Not in the product: no quota, payment or upgrade anywhere"
+   ],
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "computeRanking"
+    }
+   ],
+   "ref": "page.dashboard"
+  },
+  {
+   "cells": [
+    "Getting an original PDF back",
+    "Not in the product: the file is not stored"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "pdf"
+    }
+   ],
+   "ref": "api.upload"
+  },
+  {
+   "cells": [
+    "Scheduled jobs or a digest send",
+    "Not in the product: nothing is scheduled"
+   ],
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "weeklyDigest"
+    }
+   ],
+   "ref": "page.settings"
+  },
+  {
+   "cells": [
+    "Candidate accounts",
+    "Not in the product: only recruiters sign in"
+   ],
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithPopup"
+    }
+   ],
+   "ref": "page.login"
+  }
+ ],
  "claims": [
   {
    "cells": [
@@ -248,7 +669,7 @@
    "cells": [
     "Current ranking",
     "sessionStorage",
-    "Lives as long as the tab"
+    "As long as the tab; a refresh before the analysis answers asks for it again"
    ],
    "evidence": [
     {
@@ -788,7 +1209,7 @@
     "Gemini 2.5 Flash",
     "Job text and resume excerpts",
     "JSON analysis or tidied text",
-    "Order unchanged, no reasons"
+    "Order unchanged; placeholders for reasons"
    ],
    "evidence": [
     {

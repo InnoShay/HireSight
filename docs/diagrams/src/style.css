@@ -39,9 +39,9 @@ svg text{font-family:var(--sans);fill:var(--text)}
 .node .sub{font-size:13px;fill:var(--muted)}
 .node .stat{font-size:13px;letter-spacing:.12em;fill:var(--muted)}
 .node.partial .body{stroke-dasharray:var(--half)}
-.node.planned .body{stroke-dasharray:7 5;fill:none}
-.node.proposed .body{stroke-dasharray:1.5 4;fill:none}
-.node.external .body{fill:none}
+.node.planned .body{stroke-dasharray:7 5;fill:transparent}
+.node.proposed .body{stroke-dasharray:1.5 4;fill:transparent}
+.node.external .body{fill:transparent}
 .node .focusrule{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;transition:opacity .2s}
 .node:hover .focusrule,.node.focus .focusrule,.node.sel .focusrule{opacity:1}
 .node,.route,.zone,.row{transition:opacity .45s}
@@ -141,3 +141,44 @@ body.still *{animation:none!important;transition:none!important}
 
 .route.error path.line,#legend .route.error path.line{stroke:var(--c)}
 body.story .packet text,body.story .row text{font-size:17px}
+
+/* lenses, pull the plug, set pieces */
+.lens rect{fill:var(--canvas);stroke:var(--accent)}.lens text{font-size:11px;letter-spacing:.1em;fill:var(--text)}
+#lensbar,#orderbar{display:flex;gap:16px;align-items:center;font-size:13px}
+#foot:has(#lensbar) :is(#hints,#legend),#foot:has(#orderbar) #hints{display:none}
+#orderbar{margin-left:auto}#orderbar button[aria-pressed='true']{border-color:var(--accent)}
+.node .tag{font-size:12px;letter-spacing:.1em;fill:var(--muted)}
+.node.offline .body{stroke:var(--error);stroke-dasharray:6 5;fill:transparent}.node.offline .tag{fill:var(--error)}
+.node.stops .body{stroke:var(--error);stroke-width:2}.node.stops .tag{fill:var(--error)}
+.node.degrades .body{stroke:var(--write);stroke-dasharray:14 4}.node.degrades .tag{fill:var(--write)}
+.node.keeps .body{stroke:var(--response)}.node.keeps .tag{fill:var(--response)}
+.spread{fill:none;stroke:var(--error);stroke-width:1.5;stroke-dasharray:8 6}.spread.degrades{stroke:var(--write)}
+.slab{fill:var(--raised);stroke:var(--rule);stroke-width:1;opacity:.7}.riser{fill:none;stroke:var(--rule);stroke-width:1.5}.riserhead{fill:var(--rule)}
+.assemble .node,.assemble .zone{animation:rise .7s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*260ms)}
+.assemble .route path.line{stroke-dasharray:var(--len);animation:ink .8s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d)}
+.assemble .route :is(.head,text,.knock){animation:fade .4s backwards;animation-delay:calc(var(--d) + .6s)}
+.packet .disc{fill:var(--canvas);stroke:var(--c);stroke-width:1.5}.packet.ride text{stroke:none;font-size:13px}
+.say-text{font:500 24px var(--serif)}
+.form .body{fill:var(--surface);stroke:var(--rule)}.form .body.plain{fill:var(--canvas)}.form .ink{stroke:var(--muted);stroke-width:2;fill:none}.form .bracket{stroke:var(--accent);fill:none}
+.form .dot{fill:var(--canvas);stroke:var(--rule)}.form .figure{font:600 44px var(--serif)}.form .fn{font:13px var(--mono)}.form .item{font-size:15px}.form .note{font-size:14px}
+.traveller{fill:var(--accent);animation:travel 9s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}
+.ledger .fail{opacity:0}.ledger[data-screen='failed'] .fail{opacity:1}.ledger[data-screen='failed'] .why{opacity:0}
+.order-why .cross{fill:var(--error);opacity:0}.order-why.broken .cross{opacity:1}.order-why.broken path.line{stroke:var(--error);stroke-dasharray:8 8}
+.sheet{background:var(--canvas)!important}
+.sheet .close{position:fixed;right:64px;top:24px;background:var(--canvas)}
+.sheet ol{display:block;max-width:980px}
+.sheet li button{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:baseline;height:auto;border:0;border-top:1px solid var(--hairline);border-radius:0;background:none;padding:12px 4px}
+.sheet li button p{font:500 21px/1.3 var(--serif)}
+.hops{counter-reset:hop}.hops li{counter-increment:hop}.hops li>p::before{content:counter(hop) "  ";font:600 20px var(--serif);color:var(--muted)}
+#inset{position:absolute;right:0;bottom:0;width:168px;height:86px;border:1px solid var(--hairline);background:var(--canvas);pointer-events:none}
+#inset rect{fill:var(--hairline)}#inset rect.here{fill:none;stroke:var(--accent);stroke-width:8}
+.hops{display:block!important;max-width:820px}.hops li{border-top:1px solid var(--hairline);padding:12px 0;list-style:none}
+.hops code{display:block;font:12.5px var(--mono);color:var(--muted)}.sheet .hops li button{width:auto;height:auto;padding:4px 10px;margin:8px 8px 0 0;font-size:13px}
+body.gallery #hints{visibility:hidden}
+.sheet .hops li button{display:inline-block;border:1px solid var(--hairline);border-radius:3px;padding:4px 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.still .traveller{display:none}
+@media (prefers-reduced-motion:reduce){.traveller{display:none}}
+/* narrow windows: nothing wider than the screen; the top bar scrolls sideways */
+@media (max-width:640px){#app{grid-template-columns:minmax(0,1fr)}#bar{gap:12px;overflow-x:auto}#bar>*{flex:none}#crumbs{flex:none;max-width:52vw}#head h1{font-size:26px}#foot{flex-wrap:wrap;gap:8px}#legend{gap:12px}}

@@ -43,7 +43,7 @@
       },
       {
        "edge": "api.quickrank->rule.similarity",
-       "label": "texts",
+       "label": "",
        "type": "request"
       }
      ]

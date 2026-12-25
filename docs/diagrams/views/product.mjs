@@ -2,7 +2,7 @@
 const R = (rel, extra = {}) => ({ rel, ...extra });
 const step = (id, x, y, name, sub = '') => [id, x, y, 270, 80, { name, sub }];
 
-export default [
+const plates = [
   {
     id: 'overview', plate: 1, scope: 'Overview', type: 'graph',
     title: 'Resumes are ranked by similarity first, then explained',
@@ -199,6 +199,7 @@ export default [
   {
     id: 'dependencies', plate: 21, scope: 'Dependencies', type: 'table',
     title: 'Thirteen libraries do the work; five more are declared and unused',
+    shareTitle: 'Thirteen libraries do the work',
     question: 'What does the code rely on?',
     columns: [['Library', 4], ['Used for', 6]],
     rows: [
@@ -214,3 +215,5 @@ export default [
     ],
   },
 ];
+
+export default plates;

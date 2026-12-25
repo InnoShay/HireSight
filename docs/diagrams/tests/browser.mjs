@@ -118,7 +118,7 @@ for (const file of ['index.html', 'shareable.html']) {
   await page.evaluate(() => window.atlas.go({ view: 'containers' }));
   await page.locator('.node[data-id="app.server"]').focus();
   await page.keyboard.press('Enter');
-  await expect('Enter does not dive', () => location.hash.includes('view=components-server'));
+  await expect('Enter does not dive', () => location.hash.includes('view=components-server') && window.atlas.state.view === 'components-server');
   await page.keyboard.press('Escape');
   await expect('Escape does not come back out', () => location.hash.includes('view=containers'));
   await page.goBack();
@@ -132,6 +132,69 @@ for (const file of ['index.html', 'shareable.html']) {
   await page.keyboard.press('Enter');
   await expect('search does not fly to a result', () => location.hash.includes('sel=ext.gemini'));
   await page.keyboard.press('Escape');
+  await page.evaluate(() => window.atlas.go({ view: 'plug' }));
+  await page.locator('.node[data-id="ext.gemini"]').click();
+  await expect('pulling the plug marks nothing', () => document.querySelectorAll('.node.degrades').length === 2 && document.querySelectorAll('.node.stops').length === 2 && document.querySelector('.node[data-id="api.quickrank"].keeps'));
+  await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(shots, 'piece-plug.png') });
+  await page.locator('.node[data-id="ext.gemini"]').click();
+  await expect('the service does not come back', () => !document.querySelector('.node.offline, .node.degrades'));
+  const before = await page.evaluate(() => document.querySelector('#plate').getAttribute('viewBox'));
+  await page.mouse.move(700, 300);
+  await page.mouse.move(900, 600);
+  if (await page.evaluate(() => document.querySelector('#plate').getAttribute('viewBox')) !== before) errors.push('interaction: the plate still follows the mouse after a click');
+  for (const id of await page.evaluate(() => Object.keys(window.ATLAS.lenses.impact))) {
+    await page.evaluate((off) => window.atlas.go({ view: 'plug', off }), id);
+    await page.waitForTimeout(2600);
+    await page.screenshot({ path: join(shots, `piece-plug-${id}.png`) });
+  }
+  for (const id of await page.evaluate(() => window.ATLAS.lenses.lenses.map((l) => l.id))) {
+    await page.evaluate((lens) => { window.atlas.state.lens = lens; window.atlas.go({ view: 'exploded' }); window.atlas.route(); }, id);
+    await expect(`lens ${id} shows nothing`, () => document.querySelector('.lens') && document.querySelector('#lensbar'));
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(shots, `piece-lens-${id}.png`) });
+  }
+  for (const lens of ['Status', 'Trust']) {
+    await page.locator('#more').click();
+    await page.locator('.sheet li button', { hasText: lens }).first().click();
+    await expect(`the Tools sheet does not switch to the ${lens} lens`, () => document.querySelector('#lensbar') !== null);
+    await page.waitForTimeout(200);
+    if (!(await page.locator('#lensbar').textContent()).includes(lens)) errors.push(`interaction: lens ${lens} is not the one shown`);
+  }
+  await page.evaluate(() => { window.atlas.state.lens = null; window.atlas.go({ view: 'exploded', flat: 1 }); });
+  await expect('exploded view does not fold', () => window.atlas.state.view === 'exploded' && document.querySelector('#orderbar').textContent === 'Lift apart');
+  await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(shots, 'piece-flat.png') });
+  await page.evaluate(() => window.atlas.go({ view: 'order' }));
+  await expect('order plate shows no reasons', () => document.querySelector('.ledger')?.dataset.screen === 'explained');
+  await page.getByRole('button', { name: 'Model fails' }).click();
+  await expect('order plate does not fail the model', () => document.querySelector('.ledger').dataset.screen === 'failed');
+  await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(shots, 'piece-order.png') });
+  await page.evaluate(() => window.atlas.tools.rideRequest('heartbeat'));
+  await expect('ride does not start', () => document.querySelector('.packet.ride'));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: join(shots, 'piece-ride.png') });
+  await page.keyboard.press('Shift');
+  await page.evaluate(() => window.atlas.tools.assemble('containers'));
+  await expect('assembly does not run', () => document.querySelector('.assemble'));
+  await page.keyboard.press('l');
+  await page.screenshot({ path: join(shots, 'piece-tools.png') });
+  await page.locator('.sheet button', { hasText: 'Trace an action' }).click();
+  await page.locator('.sheet li button', { hasText: /rank/i }).first().click();
+  await expect('trace lists no files', () => document.querySelectorAll('.hops code').length > 3);
+  await page.screenshot({ path: join(shots, 'piece-trace.png') });
+  await page.keyboard.press('Escape');
+  const xml = await page.evaluate(() => window.atlas.tools.plateSVG());
+  if (!xml.startsWith('<svg') || xml.includes('<parsererror')) errors.push('interaction: SVG export is not an SVG');
+  await page.evaluate(() => window.atlas.go({ view: 'heartbeat' }));
+  await page.waitForTimeout(600);
+  const slips = await page.evaluate(() => [...new DOMParser().parseFromString(window.atlas.tools.plateSVG(), 'image/svg+xml').querySelectorAll('.slip')].map((s) => s.getAttribute('style').match(/transform:[^;]+/)?.[0]));
+  if (slips.length !== 4 || new Set(slips).size !== 4) errors.push('interaction: exported ledger rows lose their places');
+  await page.evaluate(() => window.atlas.tools.startGallery());
+  await expect('gallery does not start', () => document.body.classList.contains('gallery'));
+  await page.keyboard.press('Shift');
+  await expect('gallery does not stop on a key', () => !document.body.classList.contains('gallery'));
   await page.evaluate(() => window.atlas.go({ view: 'containers' }));
   await page.mouse.move(600, 500);
   for (let i = 0; i < 4; i += 1) await page.mouse.wheel(0, -200);
