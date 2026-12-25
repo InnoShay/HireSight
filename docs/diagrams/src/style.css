@@ -180,3 +180,5 @@ body.gallery #hints{visibility:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.still .traveller{display:none}
 @media (prefers-reduced-motion:reduce){.traveller{display:none}}
+/* narrow windows: nothing wider than the screen; the top bar scrolls sideways */
+@media (max-width:640px){#app{grid-template-columns:minmax(0,1fr)}#bar{gap:12px;overflow-x:auto}#bar>*{flex:none}#crumbs{flex:none;max-width:52vw}#head h1{font-size:26px}#foot{flex-wrap:wrap;gap:8px}#legend{gap:12px}}

@@ -14,8 +14,9 @@
 
 ## M5 proof
 - Two hostile passes and two design passes: no blocking findings left.
-- Blind reader: rounds scored 13, 5, 13, 13 and 11 of 15 (strict); each miss led to a plate or a row (`rules`, `results`, `behaviour`, `absent`).
-- Three screen sizes, both themes and reduced motion run in the browser test, with keyboard paths. Motion was judged mostly from stills.
+- Blind reader: rounds scored 13, 5, 13, 13, 11 and then 14 of 15 (strict), which passes; earlier misses led to plates or rows (`rules`, `results`, `behaviour`, `absent`).
+- Three screen sizes, both themes and reduced motion run in the browser test, with keyboard paths. A separate keyboard-only pass over the set pieces, 390 px and 800 px windows, load time (under 0.1 s) and frame rate (60 fps on this machine) were checked once. Motion was judged mostly from stills.
+- Limit: at phone width the plates fit but are small, and need zooming; touch gestures are untested.
 
 ## Skipped, with reason
 - Ownership lens: no owners are declared anywhere. Time-lapse: the history shows file updates, not architecture growing. Sound: optional, not built. CI staleness check: proposed only; the repository has no CI.

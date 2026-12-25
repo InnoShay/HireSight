@@ -90,7 +90,7 @@ const clean = (e) => ({ ...e, does: e.plain, evidence: [], covers: [], tech: pat
 const sViews = views.filter((v) => !v.internal).map((v) => ({
   ...v,
   title: v.shareTitle || v.title,
-  // Open defects stay out of the edition for outsiders.
+  // Lists of open defects stay out of the edition for outsiders, as do the two rules rows that are only defects.
   nodes: v.nodes?.filter((n) => !hidden.has(n[0])),
   rows: v.rows?.filter((r) => !hidden.has(r[0]) && !(v.id === 'rules' && ['Score bands', 'Admin figures'].includes(r[1]))),
   routes: v.routes?.filter((r) => { const m = relations.find((x) => x.id === r.rel); return !hidden.has(m?.from) && !hidden.has(m?.to); }),
