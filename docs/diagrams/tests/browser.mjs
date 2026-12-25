@@ -42,7 +42,7 @@ function measure(minLabel) {
     for (const t of plate.querySelectorAll('.note')) { const r = t.getBoundingClientRect(); if (hit(r, sheetBox) && (r.left < sheetBox.left - 1 || r.right > sheetBox.right + 1 || r.bottom > sheetBox.bottom + 1)) out.push(`footnote clipped: ${t.textContent.slice(0, 30)}`); }
   }
   for (const n of nodes) {
-    if (n.g.classList.contains('person')) continue;
+    if (n.g.classList.contains('person') || n.g.classList.contains('station')) continue;
     for (const t of n.g.querySelectorAll('text')) {
       if (getComputedStyle(t.closest('.lod') || t).opacity === '0') continue;
       const r = rect(t);

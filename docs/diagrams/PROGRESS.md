@@ -7,8 +7,9 @@
 
 - M3: context, data, failure, delivery, status, repository and four flow plates; grand tour and all stories play.
 
+- M4: all 32 public plates; every modelled item is on one (`build --complete`).
+
 ## Next
-- M4: the remaining plates in `CHECKLIST.md`.
 - M5: lenses, impact, trace, speaker view, exports, set pieces.
 
 ## Run

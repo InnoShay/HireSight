@@ -132,6 +132,7 @@ const essential = [
       ['', 'Weekly digest and product emails', 'Planned', 'No code sends them'],
       ['gap.tests', 'Automated tests', 'Not built', 'No tests for the product code'],
       ['gap.ci', 'Check before deploy', 'Not built', 'No workflow checks a change before it is deployed'],
+      ['debt.emailcopy', 'Spare email sender', 'Unused', 'The dashboard defines one that nothing calls'],
       ['debt.unused', 'Unused packages', 'Unused', 'Declared and imported nowhere'],
     ],
   },

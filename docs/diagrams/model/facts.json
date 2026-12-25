@@ -172,7 +172,7 @@
    "cells": [
     "Dashboard upload",
     "Per-file “uploading”",
-    "Placeholder in the job box",
+    "Drop zone prompt",
     "File marked error"
    ],
    "evidence": [
@@ -227,20 +227,6 @@
     }
    ],
    "ref": "page.history"
-  },
-  {
-   "cells": [
-    "Offline",
-    "No offline handling exists",
-    "No service worker",
-    "Requests simply fail"
-   ],
-   "evidence": [
-    {
-     "file": "app/layout.tsx",
-     "symbol": "RootLayout"
-    }
-   ]
   }
  ],
  "clientstate": [
@@ -313,20 +299,6 @@
     }
    ],
    "ref": "ext.fireauth"
-  },
-  {
-   "cells": [
-    "Encoder model",
-    "Loaded inside the request",
-    "No reuse is coded between requests"
-   ],
-   "evidence": [
-    {
-     "file": "app/api/quick-rank/route.js",
-     "symbol": "use.load()"
-    }
-   ],
-   "ref": "ext.usehost"
   }
  ],
  "lifecycle": [
@@ -480,7 +452,7 @@
    "cells": [
     "Single points of failure",
     "Model host, hosting, sign-in service",
-    "Built"
+    "Noted"
    ],
    "evidence": [
     {
@@ -494,7 +466,7 @@
    "cells": [
     "Scaling cost",
     "The encoder is loaded in each ranking request and resumes are embedded one by one",
-    "Built"
+    "Noted"
    ],
    "evidence": [
     {
@@ -508,7 +480,7 @@
    "cells": [
     "Cost drivers",
     "Gemini calls and server time for embeddings",
-    "Built"
+    "Noted"
    ],
    "evidence": [
     {
@@ -724,7 +696,7 @@
     "POST /api/ai-analysis",
     "jobDescription, candidates[]",
     "jdAnalysis, candidateAnalysis by id",
-    "success: false with placeholders"
+    "400, or success: false with placeholders"
    ],
    "evidence": [
     {
@@ -754,7 +726,7 @@
     "POST /api/analyze-resumes",
     "jobDescription, resumes[]",
     "ranked[], jdAnalysis",
-    "Placeholders, or 500"
+    "400, placeholders or 500"
    ],
    "evidence": [
     {
