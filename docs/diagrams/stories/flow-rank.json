@@ -1,0 +1,76 @@
+{
+ "id": "flow-rank",
+ "title": "Ranking",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Ranking",
+   "question": "What sets the order?",
+   "answer": "Similarity between embeddings, highest first.",
+   "steps": [
+    {
+     "view": "heartbeat",
+     "focus": [
+      "page.dashboard",
+      "api.quickrank"
+     ],
+     "caption": "At least three resumes and a job description go to quick rank.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.quickrank",
+       "label": "job and resume texts",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "ext.usehost",
+      "rule.similarity"
+     ],
+     "caption": "The server turns each text into numbers and measures how close each resume is to the job.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.quickrank->ext.usehost",
+       "label": "model files",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "rule.duplicate"
+     ],
+     "caption": "Identical resume text is flagged as a duplicate, and still ranked.",
+     "notes": ""
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "store.session",
+      "page.results"
+     ],
+     "caption": "The ranking appears at once, before any explanation.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->store.session",
+       "label": "ranking",
+       "type": "write"
+      },
+      {
+       "edge": "store.session->page.results",
+       "label": "ranking",
+       "type": "response"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

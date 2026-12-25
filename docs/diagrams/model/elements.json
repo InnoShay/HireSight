@@ -1,0 +1,1097 @@
+{
+ "elements": [
+  {
+   "id": "person.recruiter",
+   "kind": "person",
+   "name": "Recruiter",
+   "tech": "",
+   "does": "Brings a job description and a stack of resumes, and reads the ranked shortlist.",
+   "plain": "The person hiring for a role.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "Upload at least 3 resumes"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "person.visitor",
+   "kind": "person",
+   "name": "Visitor",
+   "tech": "",
+   "does": "Reads the landing and legal pages and can send a contact message.",
+   "plain": "Reads the landing and legal pages and can send a contact message.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/landing/LandingPage.tsx",
+     "symbol": "/login"
+    },
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "handleSubmit"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "person.candidate",
+   "kind": "person",
+   "name": "Candidate",
+   "tech": "",
+   "does": "Never uses the product. Their resume, name and history are what it processes.",
+   "plain": "The person whose resume is being ranked. They never see HireSight.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "rawText"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "system.hiresight",
+   "kind": "system",
+   "name": "HireSight",
+   "tech": "",
+   "does": "Ranks resumes against a job description and explains each match.",
+   "plain": "Ranks resumes against a job description and explains each match.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/layout.tsx",
+     "symbol": "AI-Powered Resume Screening"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "app.web",
+   "kind": "app",
+   "name": "Web app in the browser",
+   "tech": "Next.js 16, React 19",
+   "does": "React screens. Holds the working session and writes to Firestore directly.",
+   "plain": "React screens. Holds the working session and writes to Firestore directly.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/layout.tsx",
+     "symbol": "RootLayout"
+    },
+    {
+     "file": "firebase/config.js",
+     "symbol": "getFirestore"
+    }
+   ],
+   "covers": [
+    "dep:next",
+    "dep:react",
+    "dep:react-dom",
+    "dep:@heroicons/react"
+   ]
+  },
+  {
+   "id": "app.server",
+   "kind": "app",
+   "name": "Next.js server routes",
+   "tech": "Node.js runtime, hosted on Vercel",
+   "does": "Seven POST routes. They parse PDFs, score text, call the model and send mail.",
+   "plain": "Seven POST routes. They parse PDFs, score text, call the model and send mail.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "export const POST"
+    },
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "export async function POST"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "page.landing",
+   "kind": "page",
+   "name": "Landing",
+   "tech": "/",
+   "does": "Introduces the product with illustrative sample data and leads to sign-in.",
+   "plain": "Introduces the product with illustrative sample data and leads to sign-in.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/page.tsx",
+     "symbol": "LandingPage"
+    }
+   ],
+   "covers": [
+    "screen:/"
+   ]
+  },
+  {
+   "id": "page.login",
+   "kind": "page",
+   "name": "Sign in and sign up",
+   "tech": "/login",
+   "does": "Email and password, Google or GitHub. Creates the profile record on first use.",
+   "plain": "Email and password, Google or GitHub. Creates the profile record on first use.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "handleSocialLogin"
+    }
+   ],
+   "covers": [
+    "screen:/login",
+    "dep:framer-motion"
+   ]
+  },
+  {
+   "id": "page.dashboard",
+   "kind": "page",
+   "name": "Dashboard",
+   "tech": "/dashboard",
+   "does": "Takes the job description and resumes, then asks for a quick ranking.",
+   "plain": "Takes the job description and resumes, then asks for a quick ranking.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "computeRanking"
+    }
+   ],
+   "covers": [
+    "screen:/dashboard"
+   ]
+  },
+  {
+   "id": "page.results",
+   "kind": "page",
+   "name": "Ranking results",
+   "tech": "/results",
+   "does": "Shows the ranking at once as cards or a table, compares two candidates side by side, fills in explanations, saves and exports.",
+   "plain": "Shows the ranking at once as cards or a table, compares two candidates side by side, fills in explanations, saves and exports.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "fetchAiAnalysis"
+    }
+   ],
+   "covers": [
+    "screen:/results",
+    "dep:jspdf",
+    "dep:jspdf-autotable"
+   ]
+  },
+  {
+   "id": "page.history",
+   "kind": "page",
+   "name": "Role history",
+   "tech": "/history",
+   "does": "Lists this account's saved runs and reopens one.",
+   "plain": "Lists this account's saved runs and reopens one.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "handleView"
+    }
+   ],
+   "covers": [
+    "screen:/history"
+   ]
+  },
+  {
+   "id": "page.analytics",
+   "kind": "page",
+   "name": "Analytics",
+   "tech": "/analytics",
+   "does": "Counts sessions, candidates, scores and requested skills from this account's history.",
+   "plain": "Counts sessions, candidates, scores and requested skills from this account's history.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "fetchAnalytics"
+    }
+   ],
+   "covers": [
+    "screen:/analytics"
+   ]
+  },
+  {
+   "id": "page.admin",
+   "kind": "page",
+   "name": "Admin panel",
+   "tech": "/admin",
+   "does": "Shows this account's totals. Team and API tabs are placeholders and the percentage changes are fixed text.",
+   "plain": "Shows this account's totals. Team and API tabs are placeholders and the percentage changes are fixed text.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/admin/page.jsx",
+     "symbol": "Team features coming soon"
+    }
+   ],
+   "covers": [
+    "screen:/admin"
+   ]
+  },
+  {
+   "id": "page.settings",
+   "kind": "page",
+   "name": "Settings",
+   "tech": "/settings",
+   "does": "Profile, theme, notification switches, data export, history and account deletion.",
+   "plain": "Profile, theme, notification switches, data export, history and account deletion.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAccount"
+    }
+   ],
+   "covers": [
+    "screen:/settings"
+   ]
+  },
+  {
+   "id": "page.help",
+   "kind": "page",
+   "name": "Help",
+   "tech": "/help",
+   "does": "Getting-started text, questions, contact details and a list of keyboard shortcuts that no code handles.",
+   "plain": "Getting-started text, questions, contact details and a list of keyboard shortcuts that no code handles.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/help/page.jsx",
+     "symbol": "expandedFaq"
+    }
+   ],
+   "covers": [
+    "screen:/help"
+   ]
+  },
+  {
+   "id": "page.contact",
+   "kind": "page",
+   "name": "Contact",
+   "tech": "/contact",
+   "does": "A contact form that posts to the Web3Forms service.",
+   "plain": "A contact form that posts to the Web3Forms service.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "api.web3forms.com"
+    }
+   ],
+   "covers": [
+    "screen:/contact"
+   ]
+  },
+  {
+   "id": "page.terms",
+   "kind": "page",
+   "name": "Terms",
+   "tech": "/terms",
+   "does": "Terms of use.",
+   "plain": "Terms of use.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/terms/page.tsx",
+     "symbol": "Link"
+    }
+   ],
+   "covers": [
+    "screen:/terms"
+   ]
+  },
+  {
+   "id": "page.privacy",
+   "kind": "page",
+   "name": "Privacy policy",
+   "tech": "/privacy-policy",
+   "does": "Privacy statement.",
+   "plain": "Privacy statement.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/privacy-policy/page.tsx",
+     "symbol": "Data Retention"
+    }
+   ],
+   "covers": [
+    "screen:/privacy-policy"
+   ]
+  },
+  {
+   "id": "ui.guard",
+   "kind": "component",
+   "name": "Sign-in guard",
+   "tech": "",
+   "does": "Waits for Firebase to report a user and otherwise sends the browser to sign-in.",
+   "plain": "Waits for Firebase to report a user and otherwise sends the browser to sign-in.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/AuthGuard.tsx",
+     "symbol": "onAuthStateChanged"
+    }
+   ],
+   "covers": [
+    "component:AuthGuard"
+   ]
+  },
+  {
+   "id": "ui.sidebar",
+   "kind": "component",
+   "name": "Sidebar",
+   "tech": "",
+   "does": "Navigation, profile name and sign out.",
+   "plain": "Navigation, profile name and sign out.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/Sidebar.jsx",
+     "symbol": "handleLogout"
+    }
+   ],
+   "covers": [
+    "component:Sidebar"
+   ]
+  },
+  {
+   "id": "ui.theme",
+   "kind": "component",
+   "name": "Theme switch",
+   "tech": "",
+   "does": "Light and dark theme, remembered in the browser.",
+   "plain": "Light and dark theme, remembered in the browser.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/ThemeToggle.jsx",
+     "symbol": "localStorage"
+    }
+   ],
+   "covers": [
+    "component:ThemeToggle"
+   ]
+  },
+  {
+   "id": "ui.loader",
+   "kind": "component",
+   "name": "Sign-in transition",
+   "tech": "",
+   "does": "A timed animation after sign-in. Its progress is not tied to real work.",
+   "plain": "A timed animation after sign-in. Its progress is not tied to real work.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/SystemInitLoader.jsx",
+     "symbol": "progressInterval"
+    }
+   ],
+   "covers": [
+    "component:SystemInitLoader"
+   ]
+  },
+  {
+   "id": "ui.typing",
+   "kind": "component",
+   "name": "Typing game",
+   "tech": "",
+   "does": "An optional typing test offered while the model is working.",
+   "plain": "An optional typing test offered while the model is working.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/TypingChallenge.jsx",
+     "symbol": "hiresight_typing_best"
+    }
+   ],
+   "covers": [
+    "component:TypingChallenge"
+   ]
+  },
+  {
+   "id": "ui.chat",
+   "kind": "component",
+   "name": "Assistant launcher",
+   "tech": "",
+   "does": "Loads IBM's hosted chat widget on every page. Its answers are configured outside this repository.",
+   "plain": "Loads IBM's hosted chat widget on every page. Its answers are configured outside this repository.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "watsonAssistantChatOptions"
+    }
+   ],
+   "covers": [
+    "component:WatsonChat"
+   ]
+  },
+  {
+   "id": "ui.landing",
+   "kind": "component",
+   "name": "Landing sections",
+   "tech": "",
+   "does": "Hero, features, showcase, steps and footer of the landing page.",
+   "plain": "Hero, features, showcase, steps and footer of the landing page.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/landing/LandingPage.tsx",
+     "symbol": "Preloader"
+    }
+   ],
+   "covers": [
+    "component:landing/CTASection",
+    "component:landing/FeaturesSection",
+    "component:landing/Footer",
+    "component:landing/HeroSection",
+    "component:landing/HowItWorksSection",
+    "component:landing/LandingPage",
+    "component:landing/Preloader",
+    "component:landing/ShowcaseSection",
+    "component:landing/VideoShowcaseSection"
+   ]
+  },
+  {
+   "id": "api.upload",
+   "kind": "endpoint",
+   "name": "POST /api/upload-resume",
+   "tech": "Next.js route handler",
+   "does": "Reads one PDF, returns its text and a new id. Stores nothing.",
+   "plain": "Reads one PDF, returns its text and a new id. Stores nothing.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/upload-resume/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/upload-resume",
+    "dep:pdf2json"
+   ],
+   "onFailure": "Answers 500; the dashboard marks that file as an error."
+  },
+  {
+   "id": "api.parse",
+   "kind": "endpoint",
+   "name": "POST /api/parse-pdf",
+   "tech": "Next.js route handler",
+   "does": "Reads a job description PDF and returns its text.",
+   "plain": "Reads a job description PDF and returns its text.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/parse-pdf/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/parse-pdf"
+   ],
+   "onFailure": "Answers 500; the dashboard leaves the text box unchanged."
+  },
+  {
+   "id": "api.quickrank",
+   "kind": "endpoint",
+   "name": "POST /api/quick-rank",
+   "tech": "Next.js route handler",
+   "does": "Scores every resume by meaning-similarity to the job and sorts them.",
+   "plain": "Scores every resume by meaning-similarity to the job and sorts them.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/quick-rank",
+    "dep:@tensorflow/tfjs",
+    "dep:@tensorflow-models/universal-sentence-encoder"
+   ],
+   "onFailure": "Answers an error; the dashboard shows an alert and stays."
+  },
+  {
+   "id": "api.analysis",
+   "kind": "endpoint",
+   "name": "POST /api/ai-analysis",
+   "tech": "Next.js route handler",
+   "does": "Asks Gemini for skills, experience and reasons for each resume. Does not change the order.",
+   "plain": "Asks Gemini for skills, experience and reasons for each resume. Does not change the order.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/ai-analysis"
+   ],
+   "onFailure": "If the model fails, answers success false with placeholders and the page treats it as finished. If the request itself fails, the page shows Basic mode and saves nothing."
+  },
+  {
+   "id": "api.optimize",
+   "kind": "endpoint",
+   "name": "POST /api/optimize-jd",
+   "tech": "Next.js route handler",
+   "does": "Asks Gemini to tidy the wording and structure of a job description.",
+   "plain": "Asks Gemini to tidy the wording and structure of a job description.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/optimize-jd/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/optimize-jd"
+   ],
+   "onFailure": "Answers 500; the dashboard alerts and keeps the original text."
+  },
+  {
+   "id": "api.analyze",
+   "kind": "endpoint",
+   "name": "POST /api/analyze-resumes",
+   "tech": "Next.js route handler",
+   "does": "A one-call version: similarity, model analysis and an experience bonus. No screen calls it.",
+   "plain": "A one-call version: similarity, model analysis and an experience bonus. No screen calls it.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/analyze-resumes"
+   ],
+   "onFailure": "Falls back to similarity with placeholder text."
+  },
+  {
+   "id": "api.notify",
+   "kind": "endpoint",
+   "name": "POST /api/send-notification",
+   "tech": "Next.js route handler",
+   "does": "Builds a ranking summary email and sends it through Gmail.",
+   "plain": "Builds a ranking summary email and sends it through Gmail.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "POST"
+    }
+   ],
+   "covers": [
+    "route:POST /api/send-notification",
+    "dep:nodemailer"
+   ],
+   "onFailure": "Answers 500; the results page only logs it."
+  },
+  {
+   "id": "rule.similarity",
+   "kind": "rule",
+   "name": "Similarity score",
+   "tech": "",
+   "does": "The score is the cosine similarity between the job and resume embeddings. It is the only thing that sets the order.",
+   "plain": "The score is the cosine similarity between the job and resume embeddings. It is the only thing that sets the order.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "cosineSimilarity(jobEmbedding, embedding)"
+    },
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "quickResults.sort"
+    }
+   ],
+   "covers": [
+    "dep:cosine-similarity"
+   ]
+  },
+  {
+   "id": "rule.duplicate",
+   "kind": "rule",
+   "name": "Duplicate flag",
+   "tech": "",
+   "does": "A second resume with identical text is marked Duplicate. It is still scored and ranked.",
+   "plain": "A second resume with identical text is marked Duplicate. It is still scored and ranked.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "generateHash"
+    },
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "isDuplicate"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "rule.bonus",
+   "kind": "rule",
+   "name": "Experience bonus",
+   "tech": "",
+   "does": "Adds 0.1 when the model reports enough years. Present only in the route no screen calls.",
+   "plain": "Adds 0.1 when the model reports enough years. Present only in the route no screen calls.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "experienceBonus"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "rule.keys",
+   "kind": "module",
+   "name": "Key rotation",
+   "tech": "lib/apiKeyManager.js",
+   "does": "Takes the next of up to seven Gemini keys in turn. The counter lives in one server instance. No retry on failure.",
+   "plain": "Takes the next of up to seven Gemini keys in turn. The counter lives in one server instance. No retry on failure.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "getNextApiKey"
+    }
+   ],
+   "covers": [
+    "module:lib/apiKeyManager.js"
+   ]
+  },
+  {
+   "id": "module.firebase",
+   "kind": "module",
+   "name": "Firebase setup",
+   "tech": "",
+   "does": "Creates the sign-in and database clients used by the browser.",
+   "plain": "Creates the sign-in and database clients used by the browser.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "initializeApp"
+    }
+   ],
+   "covers": [
+    "module:firebase/config.js",
+    "dep:firebase"
+   ]
+  },
+  {
+   "id": "store.users",
+   "kind": "store",
+   "name": "users",
+   "tech": "Firestore collection",
+   "does": "One profile per account: names, email, photo, provider, notification switches.",
+   "plain": "One profile per account: names, email, photo, provider, notification switches.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "doc(db, \"users\", user.uid)"
+    },
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "notifications"
+    }
+   ],
+   "covers": [
+    "collection:users"
+   ]
+  },
+  {
+   "id": "store.history",
+   "kind": "store",
+   "name": "history",
+   "tech": "Firestore collection",
+   "does": "One document per finished run: owner id, job text, job analysis, every ranked candidate with up to 2,000 characters of resume text, time.",
+   "plain": "One document per finished run: owner id, job text, job analysis, every ranked candidate with up to 2,000 characters of resume text, time.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "collection(db, \"history\")"
+    },
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "substring(0, 2000)"
+    }
+   ],
+   "covers": [
+    "collection:history"
+   ]
+  },
+  {
+   "id": "store.session",
+   "kind": "store",
+   "name": "Tab session storage",
+   "tech": "sessionStorage",
+   "does": "Carries the current ranking from dashboard to results.",
+   "plain": "Carries the current ranking from dashboard to results.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "sessionStorage.setItem(\"rankingResults\""
+    },
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "sessionStorage.getItem(\"rankingResults\")"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "store.local",
+   "kind": "store",
+   "name": "Browser storage",
+   "tech": "localStorage",
+   "does": "Theme choice and best typing score.",
+   "plain": "Theme choice and best typing score.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/TypingChallenge.jsx",
+     "symbol": "localStorage"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "ext.fireauth",
+   "kind": "external",
+   "name": "Firebase Authentication",
+   "tech": "Firebase Auth SDK",
+   "does": "Holds accounts and passwords and runs Google and GitHub sign-in.",
+   "plain": "Holds accounts and passwords and runs Google and GitHub sign-in.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithPopup"
+    }
+   ],
+   "covers": [],
+   "onFailure": "Sign-in fails with a message; guarded screens cannot open."
+  },
+  {
+   "id": "ext.firestore",
+   "kind": "external",
+   "name": "Cloud Firestore",
+   "tech": "Firebase",
+   "does": "The hosted database.",
+   "plain": "The hosted database.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "getFirestore"
+    }
+   ],
+   "covers": [],
+   "onFailure": "History, profile and analytics cannot load; a finished run is not saved."
+  },
+  {
+   "id": "ext.gemini",
+   "kind": "external",
+   "name": "Gemini 2.5 Flash",
+   "tech": "REST over HTTPS",
+   "does": "Writes the explanations and tidies job descriptions.",
+   "plain": "Writes the explanations and tidies job descriptions.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "gemini-2.5-flash"
+    }
+   ],
+   "covers": [
+    "host:generativelanguage.googleapis.com"
+   ],
+   "onFailure": "Ranking order is unaffected; explanations are missing."
+  },
+  {
+   "id": "ext.usehost",
+   "kind": "external",
+   "name": "Model hosting (TF Hub)",
+   "tech": "Fetched by the library at run time",
+   "does": "Serves the Universal Sentence Encoder files that the server loads on each ranking request.",
+   "plain": "Serves the Universal Sentence Encoder files that the server loads on each ranking request.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ],
+   "covers": [],
+   "onFailure": "Ranking fails: no scores can be computed."
+  },
+  {
+   "id": "ext.gmail",
+   "kind": "external",
+   "name": "Gmail SMTP",
+   "tech": "Nodemailer",
+   "does": "Delivers the ranking email.",
+   "plain": "Delivers the ranking email.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "service: 'gmail'"
+    }
+   ],
+   "covers": [],
+   "onFailure": "No email; the ranking itself is unaffected."
+  },
+  {
+   "id": "ext.web3forms",
+   "kind": "external",
+   "name": "Web3Forms",
+   "tech": "",
+   "does": "Receives contact form messages.",
+   "plain": "Receives contact form messages.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "api.web3forms.com"
+    }
+   ],
+   "covers": [
+    "host:api.web3forms.com"
+   ],
+   "onFailure": "The form shows an error."
+  },
+  {
+   "id": "ext.watson",
+   "kind": "external",
+   "name": "IBM watsonx Assistant",
+   "tech": "",
+   "does": "Hosted chat widget.",
+   "plain": "Hosted chat widget.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "web-chat.global.assistant.watson"
+    }
+   ],
+   "covers": [
+    "host:web-chat.global.assistant.watson.appdomain.cloud"
+   ],
+   "onFailure": "The launcher does nothing; the product is unaffected."
+  },
+  {
+   "id": "ext.vercel",
+   "kind": "external",
+   "name": "Vercel",
+   "tech": "",
+   "does": "Builds and hosts the site from the default branch.",
+   "plain": "Builds and hosts the site from the default branch.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "README.md",
+     "symbol": "vercel.app"
+    },
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "hiresight-delta.vercel.app"
+    }
+   ],
+   "covers": [
+    "host:hiresight-delta.vercel.app"
+   ],
+   "onFailure": "The whole product is unreachable."
+  },
+  {
+   "id": "config.gemini",
+   "kind": "config",
+   "name": "Gemini keys",
+   "tech": "",
+   "does": "Seven optional server variables.",
+   "plain": "Seven optional server variables.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "lib/apiKeyManager.js",
+     "symbol": "GEMINI_API_KEY_1"
+    }
+   ],
+   "covers": [
+    "env:GEMINI_API_KEY_1",
+    "env:GEMINI_API_KEY_2",
+    "env:GEMINI_API_KEY_3",
+    "env:GEMINI_API_KEY_4",
+    "env:GEMINI_API_KEY_5",
+    "env:GEMINI_API_KEY_6",
+    "env:GEMINI_API_KEY_7"
+   ]
+  },
+  {
+   "id": "config.firebase",
+   "kind": "config",
+   "name": "Firebase web settings",
+   "tech": "",
+   "does": "Public identifiers built into the browser code.",
+   "plain": "Public identifiers built into the browser code.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "firebase/config.js",
+     "symbol": "NEXT_PUBLIC_FIREBASE_APIKEY"
+    }
+   ],
+   "covers": [
+    "env:NEXT_PUBLIC_FIREBASE_APIKEY",
+    "env:NEXT_PUBLIC_FIREBASE_APPID",
+    "env:NEXT_PUBLIC_FIREBASE_AUTHDOMAIN",
+    "env:NEXT_PUBLIC_FIREBASE_PROJECTID",
+    "env:NEXT_PUBLIC_FIREBASE_SENDERID",
+    "env:NEXT_PUBLIC_FIREBASE_STORAGEBUCKET"
+   ]
+  },
+  {
+   "id": "config.mail",
+   "kind": "config",
+   "name": "Mail account",
+   "tech": "",
+   "does": "Sender address and app password.",
+   "plain": "Sender address and app password.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "EMAIL_USER"
+    }
+   ],
+   "covers": [
+    "env:EMAIL_USER",
+    "env:EMAIL_PASS"
+   ]
+  },
+  {
+   "id": "config.site",
+   "kind": "config",
+   "name": "Site address and form key",
+   "tech": "",
+   "does": "Link target in the email and the contact form key.",
+   "plain": "Link target in the email and the contact form key.",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "NEXT_PUBLIC_APP_URL"
+    },
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "NEXT_PUBLIC_WEB3FORMS_KEY"
+    }
+   ],
+   "covers": [
+    "env:NEXT_PUBLIC_APP_URL",
+    "env:NEXT_PUBLIC_WEB3FORMS_KEY"
+   ]
+  },
+  {
+   "id": "debt.unused",
+   "kind": "debt",
+   "name": "Declared but unused packages",
+   "tech": "",
+   "does": "Listed in package.json and imported nowhere.",
+   "plain": "Listed in package.json and imported nowhere.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "package.json",
+     "symbol": "multer"
+    },
+    {
+     "file": "package.json",
+     "symbol": "pdf-parse"
+    },
+    {
+     "file": "package.json",
+     "symbol": "@google/generative-ai"
+    }
+   ],
+   "covers": [
+    "dep:@google/generative-ai",
+    "dep:pdf-parse",
+    "dep:multer",
+    "dep:form-data",
+    "dep:dotenv"
+   ]
+  },
+  {
+   "id": "debt.emailcopy",
+   "kind": "debt",
+   "name": "Unused email sender on the dashboard",
+   "tech": "",
+   "does": "The dashboard defines an email function that nothing calls.",
+   "plain": "The dashboard defines an email function that nothing calls.",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "sendRankingEmail"
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "gap.tests",
+   "kind": "gap",
+   "name": "No automated tests",
+   "tech": "",
+   "does": "The repository has no test files and no test script.",
+   "plain": "The repository has no test files and no test script.",
+   "status": "planned",
+   "evidence": [
+    {
+     "file": "package.json",
+     "symbol": "\"scripts\""
+    }
+   ],
+   "covers": []
+  },
+  {
+   "id": "gap.ci",
+   "kind": "gap",
+   "name": "No build pipeline in the repository",
+   "tech": "",
+   "does": "No workflow checks a change before Vercel deploys it.",
+   "plain": "No workflow checks a change before Vercel deploys it.",
+   "status": "planned",
+   "evidence": [
+    {
+     "file": "package.json",
+     "symbol": "\"lint\""
+    }
+   ],
+   "covers": []
+  }
+ ]
+}

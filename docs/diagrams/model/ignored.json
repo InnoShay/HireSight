@@ -1,0 +1,5 @@
+{
+ "host:github.com": "Outbound profile and repository links only; nothing is sent.",
+ "host:www.linkedin.com": "Outbound profile link only; nothing is sent.",
+ "host:www.w3.org": "SVG XML namespace, not a network call."
+}

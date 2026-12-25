@@ -1,0 +1,31 @@
+{
+ "id": "flow-contact",
+ "title": "Contact form",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Contact form",
+   "question": "Where do messages go?",
+   "answer": "To a form service, not to HireSight's server.",
+   "steps": [
+    {
+     "view": "context",
+     "focus": [
+      "page.contact",
+      "ext.web3forms"
+     ],
+     "caption": "The contact form posts straight from the browser to Web3Forms.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.contact->ext.web3forms",
+       "label": "message",
+       "type": "request"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

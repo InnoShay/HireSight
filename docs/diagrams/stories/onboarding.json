@@ -1,0 +1,90 @@
+{
+ "id": "onboarding",
+ "title": "New engineer",
+ "minutes": 12,
+ "audience": "engineer",
+ "chapters": [
+  {
+   "title": "The layout",
+   "question": "Where is everything?",
+   "answer": "Screens and routes under app, helpers in lib and firebase.",
+   "steps": [
+    {
+     "view": "repo",
+     "focus": [
+      "app.web"
+     ],
+     "caption": "Screens live in app, one folder per route, with shared pieces in app/components.",
+     "notes": ""
+    },
+    {
+     "view": "repo",
+     "focus": [
+      "app.server"
+     ],
+     "caption": "Server routes live in app/api. Each is one file with one POST handler.",
+     "notes": ""
+    },
+    {
+     "view": "repo",
+     "focus": [
+      "module.firebase",
+      "rule.keys"
+     ],
+     "caption": "Two helpers: Firebase setup, and rotation through the Gemini keys.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Run it",
+   "question": "What does it need to start?",
+   "answer": "Install, set the variables, run the dev script.",
+   "steps": [
+    {
+     "view": "delivery",
+     "focus": [
+      "config.firebase",
+      "config.gemini",
+      "config.mail"
+     ],
+     "caption": "Set the Firebase, Gemini and mail variables in a local env file, then run npm run dev.",
+     "notes": "A build without Firebase settings stops while prerendering."
+    }
+   ]
+  },
+  {
+   "title": "Change something",
+   "question": "How would you change the ranking?",
+   "answer": "Edit quick rank; the results page only displays its order.",
+   "steps": [
+    {
+     "view": "heartbeat",
+     "focus": [
+      "api.quickrank",
+      "rule.similarity"
+     ],
+     "caption": "The order is decided in app/api/quick-rank/route.js.",
+     "notes": ""
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "page.results",
+      "api.analysis"
+     ],
+     "caption": "Explanations are merged by candidate id in app/results/page.jsx.",
+     "notes": ""
+    },
+    {
+     "view": "status",
+     "focus": [
+      "api.analyze"
+     ],
+     "caption": "Do not edit analyze-resumes expecting a change on screen: nothing calls it.",
+     "notes": ""
+    }
+   ]
+  }
+ ]
+}

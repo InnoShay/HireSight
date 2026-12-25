@@ -1,0 +1,676 @@
+{
+ "relations": [
+  {
+   "id": "person.recruiter->app.web",
+   "from": "person.recruiter",
+   "to": "app.web",
+   "carries": "job description and resume files",
+   "protocol": "browser",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "handleResumeUpload"
+    }
+   ]
+  },
+  {
+   "id": "person.visitor->page.contact",
+   "from": "person.visitor",
+   "to": "page.contact",
+   "carries": "contact message",
+   "protocol": "browser",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "handleSubmit"
+    }
+   ]
+  },
+  {
+   "id": "app.web->app.server",
+   "from": "app.web",
+   "to": "app.server",
+   "carries": "files, job text, resume text",
+   "protocol": "HTTPS JSON and form data",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "/api/quick-rank"
+    }
+   ]
+  },
+  {
+   "id": "page.login->ext.fireauth",
+   "from": "page.login",
+   "to": "ext.fireauth",
+   "carries": "email and password, or provider sign-in",
+   "protocol": "Firebase Auth SDK",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithEmailAndPassword"
+    }
+   ]
+  },
+  {
+   "id": "page.login->store.users",
+   "from": "page.login",
+   "to": "store.users",
+   "carries": "new profile",
+   "protocol": "Firestore SDK",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "setDoc(userDocRef"
+    }
+   ]
+  },
+  {
+   "id": "ui.guard->ext.fireauth",
+   "from": "ui.guard",
+   "to": "ext.fireauth",
+   "carries": "current user",
+   "protocol": "Firebase Auth SDK",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/AuthGuard.tsx",
+     "symbol": "onAuthStateChanged"
+    }
+   ]
+  },
+  {
+   "id": "page.dashboard->api.parse",
+   "from": "page.dashboard",
+   "to": "api.parse",
+   "carries": "job description PDF",
+   "protocol": "POST multipart",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "/api/parse-pdf"
+    }
+   ]
+  },
+  {
+   "id": "page.dashboard->api.upload",
+   "from": "page.dashboard",
+   "to": "api.upload",
+   "carries": "one resume PDF",
+   "protocol": "POST multipart",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "/api/upload-resume"
+    }
+   ]
+  },
+  {
+   "id": "page.dashboard->api.optimize",
+   "from": "page.dashboard",
+   "to": "api.optimize",
+   "carries": "job description text",
+   "protocol": "POST JSON",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "/api/optimize-jd"
+    }
+   ]
+  },
+  {
+   "id": "page.dashboard->api.quickrank",
+   "from": "page.dashboard",
+   "to": "api.quickrank",
+   "carries": "job text and resume texts",
+   "protocol": "POST JSON",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "/api/quick-rank"
+    }
+   ]
+  },
+  {
+   "id": "page.dashboard->store.session",
+   "from": "page.dashboard",
+   "to": "store.session",
+   "carries": "quick ranking",
+   "protocol": "sessionStorage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/dashboard/page.jsx",
+     "symbol": "sessionStorage.setItem"
+    }
+   ]
+  },
+  {
+   "id": "store.session->page.results",
+   "from": "store.session",
+   "to": "page.results",
+   "carries": "quick ranking",
+   "protocol": "sessionStorage",
+   "mode": "sync",
+   "type": "response",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "sessionStorage.getItem"
+    }
+   ]
+  },
+  {
+   "id": "api.quickrank->ext.usehost",
+   "from": "api.quickrank",
+   "to": "ext.usehost",
+   "carries": "request for model files",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ]
+  },
+  {
+   "id": "api.quickrank->rule.similarity",
+   "from": "api.quickrank",
+   "to": "rule.similarity",
+   "carries": "two embeddings per resume",
+   "protocol": "in process",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "cosineSimilarity"
+    }
+   ]
+  },
+  {
+   "id": "api.quickrank->rule.duplicate",
+   "from": "api.quickrank",
+   "to": "rule.duplicate",
+   "carries": "resume text",
+   "protocol": "in process",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "generateHash"
+    }
+   ]
+  },
+  {
+   "id": "api.analyze->rule.bonus",
+   "from": "api.analyze",
+   "to": "rule.bonus",
+   "carries": "years of experience",
+   "protocol": "in process",
+   "mode": "sync",
+   "type": "request",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "experienceBonus"
+    }
+   ]
+  },
+  {
+   "id": "page.results->api.analysis",
+   "from": "page.results",
+   "to": "api.analysis",
+   "carries": "job text and resume excerpts",
+   "protocol": "POST JSON",
+   "mode": "async",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "/api/ai-analysis"
+    }
+   ]
+  },
+  {
+   "id": "api.analysis->rule.keys",
+   "from": "api.analysis",
+   "to": "rule.keys",
+   "carries": "which key to use",
+   "protocol": "in process",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "getNextApiKey"
+    }
+   ]
+  },
+  {
+   "id": "api.optimize->rule.keys",
+   "from": "api.optimize",
+   "to": "rule.keys",
+   "carries": "which key to use",
+   "protocol": "in process",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/optimize-jd/route.js",
+     "symbol": "getNextApiKey"
+    }
+   ]
+  },
+  {
+   "id": "api.analysis->ext.gemini",
+   "from": "api.analysis",
+   "to": "ext.gemini",
+   "carries": "prompt: job (3,000 characters) and each resume (1,500)",
+   "protocol": "generateContent over HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "generativelanguage.googleapis.com"
+    }
+   ]
+  },
+  {
+   "id": "api.optimize->ext.gemini",
+   "from": "api.optimize",
+   "to": "ext.gemini",
+   "carries": "prompt with the job description",
+   "protocol": "generateContent over HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/optimize-jd/route.js",
+     "symbol": "generativelanguage.googleapis.com"
+    }
+   ]
+  },
+  {
+   "id": "api.analyze->ext.gemini",
+   "from": "api.analyze",
+   "to": "ext.gemini",
+   "carries": "prompt with job and resumes",
+   "protocol": "generateContent over HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "partial",
+   "evidence": [
+    {
+     "file": "app/api/analyze-resumes/route.js",
+     "symbol": "generativelanguage.googleapis.com"
+    }
+   ]
+  },
+  {
+   "id": "page.results->store.history",
+   "from": "page.results",
+   "to": "store.history",
+   "carries": "finished run",
+   "protocol": "Firestore SDK addDoc",
+   "mode": "async",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "addDoc(collection(db, \"history\")"
+    }
+   ]
+  },
+  {
+   "id": "page.results->store.users",
+   "from": "page.results",
+   "to": "store.users",
+   "carries": "reads the profile for the first name",
+   "protocol": "Firestore SDK",
+   "mode": "async",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "getDoc(userDocRef)"
+    }
+   ]
+  },
+  {
+   "id": "page.results->api.notify",
+   "from": "page.results",
+   "to": "api.notify",
+   "carries": "top five names and scores",
+   "protocol": "POST JSON",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "/api/send-notification"
+    }
+   ]
+  },
+  {
+   "id": "api.notify->ext.gmail",
+   "from": "api.notify",
+   "to": "ext.gmail",
+   "carries": "HTML email",
+   "protocol": "SMTP through Nodemailer",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "sendMail"
+    }
+   ]
+  },
+  {
+   "id": "ext.gmail->person.recruiter",
+   "from": "ext.gmail",
+   "to": "person.recruiter",
+   "carries": "ranking summary",
+   "protocol": "email",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "Ranking Complete"
+    }
+   ]
+  },
+  {
+   "id": "page.history->store.history",
+   "from": "page.history",
+   "to": "store.history",
+   "carries": "runs owned by this account",
+   "protocol": "Firestore query",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/history/page.jsx",
+     "symbol": "where(\"userId\""
+    }
+   ]
+  },
+  {
+   "id": "page.analytics->store.history",
+   "from": "page.analytics",
+   "to": "store.history",
+   "carries": "runs owned by this account",
+   "protocol": "Firestore query",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/analytics/page.jsx",
+     "symbol": "where(\"userId\""
+    }
+   ]
+  },
+  {
+   "id": "page.admin->store.history",
+   "from": "page.admin",
+   "to": "store.history",
+   "carries": "runs owned by this account",
+   "protocol": "Firestore query",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/admin/page.jsx",
+     "symbol": "where(\"userId\""
+    }
+   ]
+  },
+  {
+   "id": "ui.theme->store.local",
+   "from": "ui.theme",
+   "to": "store.local",
+   "carries": "theme choice",
+   "protocol": "localStorage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/ThemeToggle.jsx",
+     "symbol": "localStorage"
+    }
+   ]
+  },
+  {
+   "id": "ui.typing->store.local",
+   "from": "ui.typing",
+   "to": "store.local",
+   "carries": "best typing score",
+   "protocol": "localStorage",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/TypingChallenge.jsx",
+     "symbol": "localStorage.setItem"
+    }
+   ]
+  },
+  {
+   "id": "ui.sidebar->store.users",
+   "from": "ui.sidebar",
+   "to": "store.users",
+   "carries": "reads the profile name",
+   "protocol": "Firestore SDK",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/Sidebar.jsx",
+     "symbol": "getDoc(doc(db, \"users\""
+    }
+   ]
+  },
+  {
+   "id": "ui.sidebar->ext.fireauth",
+   "from": "ui.sidebar",
+   "to": "ext.fireauth",
+   "carries": "sign out",
+   "protocol": "Firebase Auth SDK",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/Sidebar.jsx",
+     "symbol": "signOut(auth)"
+    }
+   ]
+  },
+  {
+   "id": "person.visitor->page.landing",
+   "from": "person.visitor",
+   "to": "page.landing",
+   "carries": "reads the page",
+   "protocol": "browser",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/landing/LandingPage.tsx",
+     "symbol": "/login"
+    }
+   ]
+  },
+  {
+   "id": "page.landing->page.login",
+   "from": "page.landing",
+   "to": "page.login",
+   "carries": "follows a sign-in link",
+   "protocol": "browser navigation",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/landing/LandingPage.tsx",
+     "symbol": "/login"
+    }
+   ]
+  },
+  {
+   "id": "page.settings->store.history",
+   "from": "page.settings",
+   "to": "store.history",
+   "carries": "export or delete own runs",
+   "protocol": "Firestore SDK",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleDeleteAllHistory"
+    }
+   ]
+  },
+  {
+   "id": "page.settings->store.users",
+   "from": "page.settings",
+   "to": "store.users",
+   "carries": "profile and switches",
+   "protocol": "Firestore SDK",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "handleSaveProfile"
+    }
+   ]
+  },
+  {
+   "id": "page.settings->ext.fireauth",
+   "from": "page.settings",
+   "to": "ext.fireauth",
+   "carries": "re-enter password, delete account",
+   "protocol": "Firebase Auth SDK",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/settings/page.jsx",
+     "symbol": "deleteUser(user)"
+    }
+   ]
+  },
+  {
+   "id": "page.contact->ext.web3forms",
+   "from": "page.contact",
+   "to": "ext.web3forms",
+   "carries": "name, email, subject, message",
+   "protocol": "POST JSON over HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "api.web3forms.com/submit"
+    }
+   ]
+  },
+  {
+   "id": "ui.chat->ext.watson",
+   "from": "ui.chat",
+   "to": "ext.watson",
+   "carries": "chat script and conversation",
+   "protocol": "HTTPS",
+   "mode": "async",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "script.src"
+    }
+   ]
+  },
+  {
+   "id": "ext.vercel->app.server",
+   "from": "ext.vercel",
+   "to": "app.server",
+   "carries": "builds and runs",
+   "protocol": "deployment from main",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "README.md",
+     "symbol": "Vercel"
+    }
+   ]
+  }
+ ]
+}

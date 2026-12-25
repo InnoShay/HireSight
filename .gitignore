@@ -45,3 +45,7 @@ docs/diagrams/node_modules/
 docs/diagrams/test-results/
 docs/diagrams/.cache/
 docs/diagrams/dist-internal/
+
+# Keeps the Atlas out of the product build: Tailwind skips ignored folders.
+# Add new Atlas files with: git add -f docs/diagrams/<file>
+/docs/diagrams/

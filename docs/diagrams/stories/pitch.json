@@ -1,0 +1,86 @@
+{
+ "id": "pitch",
+ "title": "HireSight in five minutes",
+ "minutes": 5,
+ "audience": "non-technical",
+ "chapters": [
+  {
+   "title": "The pile",
+   "question": "What does HireSight do?",
+   "answer": "It puts resumes in order and says why.",
+   "steps": [
+    {
+     "view": "context",
+     "focus": [
+      "person.recruiter"
+     ],
+     "caption": "You have one job to fill and a pile of resumes.",
+     "notes": ""
+    },
+    {
+     "view": "context",
+     "focus": [
+      "system.hiresight"
+     ],
+     "caption": "HireSight reads the job and every resume, and lines the resumes up.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "The order",
+   "question": "Where does the order come from?",
+   "answer": "From how close each resume reads to the job.",
+   "steps": [
+    {
+     "view": "heartbeat",
+     "focus": [
+      "page.dashboard"
+     ],
+     "caption": "Drop in the job description and at least three resumes.",
+     "notes": ""
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "rule.similarity"
+     ],
+     "caption": "Each resume is compared with the job by meaning, not by matching words.",
+     "notes": ""
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "api.analysis"
+     ],
+     "caption": "A second system then describes strengths and gaps. It does not reorder the list.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Afterwards",
+   "question": "What do you keep?",
+   "answer": "A saved run, an export and an email.",
+   "steps": [
+    {
+     "view": "data",
+     "focus": [
+      "store.history",
+      "page.history"
+     ],
+     "caption": "The run is saved so you can open it again.",
+     "notes": ""
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "page.results"
+     ],
+     "caption": "Take the list away as a spreadsheet file or a PDF.",
+     "notes": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,408 @@
+{
+ "id": "tour",
+ "title": "Grand tour",
+ "minutes": 10,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "A job and a stack of resumes",
+   "question": "Who has this problem?",
+   "answer": "A recruiter with one role and many resumes.",
+   "steps": [
+    {
+     "view": "context",
+     "focus": [
+      "person.recruiter",
+      "system.hiresight"
+     ],
+     "caption": "A recruiter has one job description and a stack of resumes to put in order.",
+     "notes": ""
+    },
+    {
+     "view": "context",
+     "focus": [
+      "person.candidate"
+     ],
+     "caption": "Candidates never use HireSight. Their resumes are what it reads.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Around the product",
+   "question": "What does HireSight lean on?",
+   "answer": "Firebase, a model host, Gemini, mail, a form service and a chat widget.",
+   "steps": [
+    {
+     "view": "context",
+     "focus": [
+      "ext.fireauth",
+      "ext.firestore"
+     ],
+     "caption": "Firebase keeps the accounts and the saved runs.",
+     "notes": ""
+    },
+    {
+     "view": "context",
+     "focus": [
+      "ext.usehost",
+      "ext.gemini"
+     ],
+     "caption": "Two different models help: one measures similarity, the other explains.",
+     "notes": ""
+    },
+    {
+     "view": "context",
+     "focus": [
+      "ext.gmail",
+      "ext.web3forms",
+      "ext.watson",
+      "ext.vercel"
+     ],
+     "caption": "Mail, a contact form service and a chat widget sit at the edges. Vercel hosts it all.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Inside",
+   "question": "What runs where?",
+   "answer": "The browser reads and writes saved data; the server scores and calls out.",
+   "steps": [
+    {
+     "view": "containers",
+     "focus": [
+      "app.web"
+     ],
+     "caption": "The browser does more than draw: it reads and writes the database itself.",
+     "notes": ""
+    },
+    {
+     "view": "containers",
+     "focus": [
+      "app.server"
+     ],
+     "caption": "Seven server routes parse, score, ask the model and send mail. They keep no data.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "A first day",
+   "question": "How does someone get to work?",
+   "answer": "Sign in, land on the dashboard, add a job and resumes.",
+   "steps": [
+    {
+     "view": "flow-signin",
+     "focus": [
+      "page.login",
+      "ext.fireauth"
+     ],
+     "caption": "Sign in with email, Google or GitHub.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.login->ext.fireauth",
+       "label": "credentials",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-signin",
+     "focus": [
+      "store.users"
+     ],
+     "caption": "The first visit writes a small profile record.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.login->store.users",
+       "label": "profile",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "flow-upload",
+     "focus": [
+      "page.dashboard",
+      "api.upload"
+     ],
+     "caption": "Each resume PDF goes to the server, comes back as text and is not stored there.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.upload",
+       "label": "PDF",
+       "type": "request"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The heartbeat",
+   "question": "How does a stack become a shortlist?",
+   "answer": "Similarity sets the order. The model explains it afterwards.",
+   "steps": [
+    {
+     "view": "heartbeat",
+     "focus": [
+      "page.dashboard",
+      "api.quickrank"
+     ],
+     "caption": "At least three resumes and a job description go to quick rank.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.quickrank",
+       "label": "job and resume texts",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "ext.usehost",
+      "rule.similarity"
+     ],
+     "caption": "The server turns each text into numbers and measures how close each resume is to the job.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.quickrank->ext.usehost",
+       "label": "model files",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "store.session",
+      "page.results"
+     ],
+     "caption": "The ranking appears at once, before any explanation.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->store.session",
+       "label": "ranking",
+       "type": "write"
+      },
+      {
+       "edge": "store.session->page.results",
+       "label": "ranking",
+       "type": "response"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "api.analysis",
+      "ext.gemini"
+     ],
+     "caption": "Then Gemini reads excerpts and writes matched skills, gaps and reasons.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->api.analysis",
+       "label": "job and excerpts",
+       "type": "request"
+      },
+      {
+       "edge": "api.analysis->ext.gemini",
+       "label": "prompt",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "heartbeat",
+     "focus": [
+      "rule.similarity"
+     ],
+     "caption": "The explanations arrive, but no rank moves. The score came from similarity alone.",
+     "notes": "An experience bonus exists only in a route that no screen calls."
+    }
+   ]
+  },
+  {
+   "title": "Where data lives",
+   "question": "What is kept, and where?",
+   "answer": "Saved runs in Firestore, a working copy in the tab.",
+   "steps": [
+    {
+     "view": "data",
+     "focus": [
+      "store.history"
+     ],
+     "caption": "A finished run is saved with every candidate and up to 2,000 characters of each resume.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->store.history",
+       "label": "the finished run",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "data",
+     "focus": [
+      "store.users",
+      "store.session",
+      "store.local"
+     ],
+     "caption": "Profiles sit beside history. The tab holds the current ranking; the browser remembers theme.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Trust",
+   "question": "What leaves the product?",
+   "answer": "Resume excerpts for explanation, and a short summary by email.",
+   "steps": [
+    {
+     "view": "context",
+     "focus": [
+      "ext.gemini"
+     ],
+     "caption": "To explain a ranking, an excerpt of each resume and the job text go to Gemini.",
+     "notes": ""
+    },
+    {
+     "view": "context",
+     "focus": [
+      "ext.gmail"
+     ],
+     "caption": "After a run, up to five candidate names and scores go out by email.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Something breaks",
+   "question": "What if the model does not answer?",
+   "answer": "The ranking survives; the explanations become placeholders.",
+   "steps": [
+    {
+     "view": "failure",
+     "focus": [
+      "api.analysis",
+      "ext.gemini"
+     ],
+     "caption": "If Gemini fails, the order stays, because the order never depended on it.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.analysis->ext.gemini",
+       "label": "no answer",
+       "type": "error"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "page.results",
+      "store.history"
+     ],
+     "caption": "The route reports the failure, yet the page says Complete and saves placeholder text.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->store.history",
+       "label": "the finished run",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "page.results",
+      "api.analysis"
+     ],
+     "caption": "If the request itself fails, the page shows Basic mode and saves and emails nothing.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->api.analysis",
+       "label": "no reply",
+       "type": "error"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "ext.usehost"
+     ],
+     "caption": "If the model files cannot be fetched, there is no ranking at all.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.quickrank->ext.usehost",
+       "label": "unreachable",
+       "type": "error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it ships",
+   "question": "How does a change reach users?",
+   "answer": "A push to the default branch is deployed by Vercel.",
+   "steps": [
+    {
+     "view": "delivery",
+     "focus": [
+      "ext.vercel"
+     ],
+     "caption": "Vercel builds the default branch and serves it.",
+     "notes": ""
+    },
+    {
+     "view": "delivery",
+     "focus": [
+      "gap.tests",
+      "gap.ci"
+     ],
+     "caption": "No tests or pipeline in the repository check a change on the way.",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "What is next",
+   "question": "What is unfinished?",
+   "answer": "Team features, API access, one unused route and tests.",
+   "steps": [
+    {
+     "view": "status",
+     "focus": [
+      "page.admin"
+     ],
+     "caption": "Team invites and API keys are screens without anything behind them.",
+     "notes": ""
+    },
+    {
+     "view": "status",
+     "focus": [
+      "api.analyze",
+      "rule.bonus",
+      "debt.unused"
+     ],
+     "caption": "A one-call analysis route and several packages are present but unused.",
+     "notes": ""
+    }
+   ]
+  }
+ ]
+}

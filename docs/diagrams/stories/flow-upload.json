@@ -1,0 +1,53 @@
+{
+ "id": "flow-upload",
+ "title": "Adding the job and resumes",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Adding the job and resumes",
+   "question": "How do documents become text?",
+   "answer": "The server reads each PDF and hands the text back.",
+   "steps": [
+    {
+     "view": "flow-upload",
+     "focus": [
+      "api.parse"
+     ],
+     "caption": "A job description can be typed, pasted or read from a PDF.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.parse",
+       "label": "JD PDF",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-upload",
+     "focus": [
+      "api.upload"
+     ],
+     "caption": "Resumes go up one at a time and return as text with a new id.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.upload",
+       "label": "resume PDF",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-upload",
+     "focus": [
+      "page.dashboard"
+     ],
+     "caption": "A file that fails is marked as an error; the others carry on.",
+     "notes": ""
+    }
+   ]
+  }
+ ]
+}

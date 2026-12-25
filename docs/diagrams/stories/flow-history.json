@@ -1,0 +1,56 @@
+{
+ "id": "flow-history",
+ "title": "Reopening and analysing",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Reopening and analysing",
+   "question": "What happens to past runs?",
+   "answer": "They are read back from Firestore by owner id.",
+   "steps": [
+    {
+     "view": "data",
+     "focus": [
+      "page.history",
+      "store.history"
+     ],
+     "caption": "History asks for this account's runs, newest first.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.history->store.history",
+       "label": "my runs",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "data",
+     "focus": [
+      "store.session",
+      "page.results"
+     ],
+     "caption": "Opening one copies it into the tab and shows it without calling the model again.",
+     "notes": ""
+    },
+    {
+     "view": "data",
+     "focus": [
+      "page.analytics",
+      "page.admin"
+     ],
+     "caption": "Analytics and admin totals are counted in the browser from the same records.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.analytics->store.history",
+       "label": "my runs",
+       "type": "request"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
