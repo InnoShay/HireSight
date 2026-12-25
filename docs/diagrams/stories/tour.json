@@ -218,7 +218,7 @@
      "packets": [
       {
        "edge": "page.results->api.analysis",
-       "label": "job and excerpts",
+       "label": "job and resume texts",
        "type": "request"
       },
       {
@@ -398,7 +398,7 @@
   {
    "title": "What is next",
    "question": "What is unfinished?",
-   "answer": "Team features, API access, one unused route and tests.",
+   "answer": "Team features and API access.",
    "steps": [
     {
      "view": "status",

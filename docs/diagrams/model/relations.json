@@ -388,7 +388,7 @@
    "id": "page.results->api.analysis",
    "from": "page.results",
    "to": "api.analysis",
-   "carries": "job text and resume excerpts",
+   "carries": "job text and resume texts",
    "protocol": "POST JSON",
    "mode": "async",
    "type": "request",

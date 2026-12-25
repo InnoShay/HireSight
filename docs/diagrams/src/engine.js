@@ -100,7 +100,7 @@
       const head = h('g', {}, g);
       h('path', { class: 'icon', d: ICONS[e.kind], transform: `translate(${x + 26} ${y + 32})` }, head);
       h('text', { class: 'name', x: x + 48, y: y + 30 }, head).textContent = opt.name || e.name;
-      h('text', { class: 'sub', x: x + 48, y: y + 48 }, head).textContent = e.tech;
+      h('text', { class: 'sub', x: x + 48, y: y + 48 }, head).textContent = opt.sub ?? e.tech;
       const rowH = opt.row || Math.min(46, (hh - 72) / opt.holds.length);
       const list = h('g', { class: 'list' }, g);
       opt.holds.forEach((child, k) => {
@@ -130,7 +130,7 @@
     }
     if (e.status !== 'built') {
       const st = h('text', { class: 'stat', x: tx, y: height + 2 }, text);
-      st.textContent = e.status.toUpperCase();
+      st.textContent = e.kind === 'gap' ? 'NOT BUILT' : e.status.toUpperCase();
       height += 15;
     }
     text.setAttribute('transform', `translate(0 ${y + (hh - height) / 2 + 14})`);
@@ -258,7 +258,7 @@
       if (view.ledger) drawLedger(layer, view.ledger);
       (view.notes || []).forEach(([text, x, y, w]) => {
         const t = h('text', { class: 'note', x, y }, layer);
-        wrap(t, text, w, x, 18, 5);
+        wrap(t, text, w, x, 20, 10);
       });
       return { nodes, routes };
     },
@@ -275,7 +275,7 @@
       view.lanes.forEach((id, i) => {
         const x = i * gap;
         h('path', { class: 'lane', d: `M${x + lw / 2} 66V${top + rowH * view.messages.length + 10}` }, layer);
-        const node = drawNode(layer, [id, x, 0, lw, 66, { sub: '' }], i);
+        const node = drawNode(layer, [id, x, 0, lw, 66, { sub: '', name: view.names?.[id] }], i);
         if (node) nodes.set(id, node);
       });
       view.messages.forEach((m, i) => {
@@ -287,6 +287,7 @@
         else pts = [[cx(from), y], [cx(to), y]];
         const path = h('path', { class: 'line', d: rounded(pts) }, g);
         arrow(g, pts[pts.length - 2], pts[pts.length - 1]);
+        if (type === 'error') h('path', { d: SHAPES.error, transform: `translate(${from === to ? cx(from) + 44 : (cx(from) + cx(to)) / 2} ${from === to ? y - 7 : y})`, style: 'fill:var(--c)' }, g);
         const step = h('g', { class: 'stepno' }, g);
         h('circle', { cx: cx(from), cy: y, r: 9 }, step);
         h('text', { x: cx(from), y: y + 4 }, step).textContent = i + 1;
@@ -414,7 +415,7 @@
     const box = $('#legend');
     box.textContent = '';
     const types = new Set([...current.routes.values()].map((r) => r.type));
-    const kinds = new Set([...current.nodes.values()].map((n) => n.e.status));
+    const kinds = new Set([...current.nodes.values()].map((n) => (n.e.kind === 'gap' ? 'not built' : n.e.status)));
     const names = { request: 'request', response: 'response', write: 'write', event: 'event', error: 'failure' };
     for (const t of types) {
       const s = html('span', { class: `t-${t}` }, box);
@@ -423,7 +424,7 @@
       h('path', { d: SHAPES[t], style: 'fill:var(--c)' }, k);
       s.append(names[t]);
     }
-    for (const k of kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' ? 'dashed' : 'dotted'}` }, box);
+    for (const k of view.type === 'table' ? [] : kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' || k === 'not built' ? 'dashed' : 'dotted'}` }, box);
     if (!state.motion && view.play) html('span', { text: 'numbers = order' }, box);
     if (view.legend) html('span', { text: view.legend }, box);
   }
@@ -518,7 +519,7 @@
     box.textContent = '';
     if (!e) return;
     html('button', { class: 'link', text: 'Close', on: { click: () => go({ view: state.view }) } }, box);
-    html('p', { class: 'caps', text: `${e.kind} · ${e.status}` }, box).style.marginTop = '20px';
+    html('p', { class: 'caps', text: e.kind === 'gap' ? 'gap · not built' : `${e.kind} · ${e.status}` }, box).style.marginTop = '20px';
     html('h2', { text: e.name }, box);
     html('p', { text: state.plain ? e.plain : e.does }, box);
     const dl = html('dl', {}, box);
@@ -546,12 +547,18 @@
   /* ---------- story: every step is computed from story and number ---------- */
   const flatten = (story) => story.chapters.flatMap((c, ci) => [{ card: true, chapter: c, ci }, ...c.steps.map((s) => ({ ...s, chapter: c, ci }))]);
 
-  function focusBox(ids) {
-    const boxes = ids.map((i) => current.nodes.get(i)?.box).filter(Boolean);
-    if (!boxes.length || current.height) return home();
+  function focusBox(focus, edges = []) {
+    const ids = new Set(focus);
+    for (const r of current.routes.values()) {
+      const m = rel.get(r.spec?.rel);
+      if (m && (edges.includes(m.id) || focus.includes(m.from) || focus.includes(m.to))) { ids.add(m.from); ids.add(m.to); }
+    }
+    const boxes = [...ids].map((i) => current.nodes.get(i)?.box).filter(Boolean);
+    // Sequences and tables are read whole: the camera does not move inside them.
+    if (!boxes.length || current.height || views.get(state.view).type !== 'graph') return home();
     const ledger = views.get(state.view).ledger;
     if (ledger) boxes.push({ x: ledger.x, y: ledger.y - 30, w: ledger.w, h: 4 * 62 + 30 });
-    const all = [...current.nodes.values()].map((n) => n.box);
+    const all = [...current.nodes.values()].map((n) => n.box).concat([...current.layer.querySelectorAll('.note')].map((t) => t.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })));
     let [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b.x)) - 64, Math.min(...boxes.map((b) => b.y)) - 40, Math.max(...boxes.map((b) => b.x + b.w)) + 64, Math.max(...boxes.map((b) => b.y + b.h)) + 40];
     // Grow until every object the window touches is wholly inside it.
     for (let pass = 0; pass < 6; pass += 1) {
@@ -606,7 +613,7 @@
         addPacket(route, p.label, p.type, i);
       });
       $('#caption').textContent = step.caption;
-      fly(focusBox([...step.focus, ...(step.reveal || [])]));
+      fly(focusBox([...step.focus, ...(step.reveal || [])], (step.packets || []).map((p) => p.edge)));
     }
     $('#count').textContent = `${state.step + 1} / ${steps.length}`;
     const bar = $('#progress');

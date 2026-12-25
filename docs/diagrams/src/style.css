@@ -65,7 +65,7 @@ svg text{font-family:var(--sans);fill:var(--text)}
 .stepno circle{fill:var(--canvas);stroke:var(--rule)}.stepno text{font-size:14px;text-anchor:middle}
 .row rect.hit{fill:transparent}.row:hover rect.hit,.row.focus rect.hit{fill:var(--surface)}
 .row line{stroke:var(--hairline)}.row text{font-size:14px}.row text.first{font-weight:600}
-.note{font-size:13px;fill:var(--muted)}.th{font-size:13px;letter-spacing:.14em;fill:var(--muted)}
+.note{font-size:13px;fill:var(--muted)}.th{font-size:14px;letter-spacing:.14em;fill:var(--muted)}
 .mark-built{fill:var(--text)}
 .plate-enter .node,.plate-enter .route,.plate-enter .zone,.plate-enter .row{animation:rise .6s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
@@ -114,7 +114,7 @@ body.story .dim{opacity:.6}
 #chapter{position:absolute;inset:0;background:var(--canvas);display:flex;flex-direction:column;justify-content:center;padding-left:8%;z-index:5;animation:fade .6s}
 @keyframes fade{from{opacity:0}}
 #chapter svg{position:absolute;right:8%;top:50%;translate:0 -50%;width:34%}
-#chapter h2{font:500 68px/1.05 var(--serif);margin:12px 0 18px}
+#chapter h2{font:500 64px/1.05 var(--serif);margin:12px 0 18px;max-width:52%}
 #chapter p{font:500 30px var(--serif);color:var(--muted)}
 #chapter hr{border:0;border-top:1px solid var(--rule);width:220px;margin-top:30px;box-shadow:0 8px 0 -0px var(--hairline),0 16px 0 var(--hairline)}
 .sheet{position:fixed;inset:0;background:var(--wash);z-index:25;overflow:auto;padding:64px}
@@ -138,3 +138,6 @@ body.still *{animation:none!important;transition:none!important}
 .ledger[data-screen='arrival'] .slip{transform:translateY(var(--a))}
 .ledger .fn{font:13px var(--mono)}body.story .ledger .fn{font-size:16px}.ledger .dup{opacity:0}.ledger[data-screen='duplicate'] .dup{opacity:1}.ledger[data-screen='duplicate'] .why,.ledger[data-screen='arrival'] .rank,.ledger[data-screen='arrival'] .score,.ledger[data-screen='arrival'] .why,.ledger[data-screen='ranked'] .why{opacity:0}
 .ledger text{transition:opacity .5s}
+
+.route.error path.line,#legend .route.error path.line{stroke:var(--c)}
+body.story .packet text,body.story .row text{font-size:17px}
