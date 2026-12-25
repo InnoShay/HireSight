@@ -1,0 +1,54 @@
+{
+ "id": "flow-delete",
+ "title": "Exporting and deleting",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Exporting and deleting",
+   "question": "Can data be taken out or removed?",
+   "answer": "Settings has export, history deletion and an account deletion action.",
+   "steps": [
+    {
+     "view": "data",
+     "focus": [
+      "page.settings"
+     ],
+     "caption": "Settings can download the profile and history as one JSON file.",
+     "notes": ""
+    },
+    {
+     "view": "data",
+     "focus": [
+      "store.history"
+     ],
+     "caption": "Delete history removes this account's runs one by one.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.settings->store.history",
+       "label": "delete",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "data",
+     "focus": [
+      "ext.fireauth",
+      "store.users"
+     ],
+     "caption": "Settings also has a delete-account action that asks for a password.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.settings->ext.fireauth",
+       "label": "password",
+       "type": "request"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "route": [
+  "POST /api/ai-analysis",
+  "POST /api/analyze-resumes",
+  "POST /api/optimize-jd",
+  "POST /api/parse-pdf",
+  "POST /api/quick-rank",
+  "POST /api/send-notification",
+  "POST /api/upload-resume"
+ ],
+ "screen": [
+  "/",
+  "/admin",
+  "/analytics",
+  "/contact",
+  "/dashboard",
+  "/help",
+  "/history",
+  "/login",
+  "/privacy-policy",
+  "/results",
+  "/settings",
+  "/terms"
+ ],
+ "component": [
+  "AuthGuard",
+  "Sidebar",
+  "SystemInitLoader",
+  "ThemeToggle",
+  "TypingChallenge",
+  "WatsonChat",
+  "landing/CTASection",
+  "landing/FeaturesSection",
+  "landing/Footer",
+  "landing/HeroSection",
+  "landing/HowItWorksSection",
+  "landing/LandingPage",
+  "landing/Preloader",
+  "landing/ShowcaseSection",
+  "landing/VideoShowcaseSection"
+ ],
+ "collection": [
+  "history",
+  "users"
+ ],
+ "env": [
+  "EMAIL_PASS",
+  "EMAIL_USER",
+  "GEMINI_API_KEY_1",
+  "GEMINI_API_KEY_2",
+  "GEMINI_API_KEY_3",
+  "GEMINI_API_KEY_4",
+  "GEMINI_API_KEY_5",
+  "GEMINI_API_KEY_6",
+  "GEMINI_API_KEY_7",
+  "NEXT_PUBLIC_APP_URL",
+  "NEXT_PUBLIC_FIREBASE_APIKEY",
+  "NEXT_PUBLIC_FIREBASE_APPID",
+  "NEXT_PUBLIC_FIREBASE_AUTHDOMAIN",
+  "NEXT_PUBLIC_FIREBASE_PROJECTID",
+  "NEXT_PUBLIC_FIREBASE_SENDERID",
+  "NEXT_PUBLIC_FIREBASE_STORAGEBUCKET",
+  "NEXT_PUBLIC_WEB3FORMS_KEY"
+ ],
+ "dep": [
+  "@google/generative-ai",
+  "@heroicons/react",
+  "@tensorflow-models/universal-sentence-encoder",
+  "@tensorflow/tfjs",
+  "cosine-similarity",
+  "dotenv",
+  "firebase",
+  "form-data",
+  "framer-motion",
+  "jspdf",
+  "jspdf-autotable",
+  "multer",
+  "next",
+  "nodemailer",
+  "pdf-parse",
+  "pdf2json",
+  "react",
+  "react-dom"
+ ],
+ "host": [
+  "api.web3forms.com",
+  "generativelanguage.googleapis.com",
+  "github.com",
+  "hiresight-delta.vercel.app",
+  "web-chat.global.assistant.watson.appdomain.cloud",
+  "www.linkedin.com",
+  "www.w3.org"
+ ],
+ "job": [],
+ "module": [
+  "firebase/config.js",
+  "lib/apiKeyManager.js"
+ ]
+}

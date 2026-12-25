@@ -1,0 +1,54 @@
+{
+ "id": "flow-optimize",
+ "title": "Tidying the job description",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Tidying the job description",
+   "question": "Can the job text be improved?",
+   "answer": "Yes, one call to Gemini that overwrites the text box.",
+   "steps": [
+    {
+     "view": "flow-optimize",
+     "focus": [
+      "api.optimize",
+      "rule.keys"
+     ],
+     "caption": "The dashboard sends the text to be tidied; the next key is chosen.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.dashboard->api.optimize",
+       "label": "job text",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-optimize",
+     "focus": [
+      "ext.gemini"
+     ],
+     "caption": "Gemini rewrites structure and grammar, and is asked not to change requirements.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.optimize->ext.gemini",
+       "label": "prompt",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-optimize",
+     "focus": [
+      "page.dashboard"
+     ],
+     "caption": "The new text replaces the old. On failure an alert appears and nothing changes.",
+     "notes": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "id": "flow-explain",
+ "title": "Explaining, saving and telling",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Explaining, saving and telling",
+   "question": "What happens after the first ranking?",
+   "answer": "Explanations, a saved record and an email.",
+   "steps": [
+    {
+     "view": "heartbeat",
+     "focus": [
+      "api.analysis",
+      "ext.gemini"
+     ],
+     "caption": "Then Gemini reads excerpts and writes matched skills, gaps and reasons.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->api.analysis",
+       "label": "job and excerpts",
+       "type": "request"
+      },
+      {
+       "edge": "api.analysis->ext.gemini",
+       "label": "prompt",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-explain",
+     "focus": [
+      "page.results"
+     ],
+     "caption": "Answers are matched to candidates by id and fill the cards.",
+     "notes": ""
+    },
+    {
+     "view": "flow-explain",
+     "focus": [
+      "store.history"
+     ],
+     "caption": "The run is saved once.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->store.history",
+       "label": "the finished run",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "flow-explain",
+     "focus": [
+      "api.notify",
+      "ext.gmail"
+     ],
+     "caption": "The top five names and scores are emailed to the signed-in address.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->api.notify",
+       "label": "top five",
+       "type": "event"
+      },
+      {
+       "edge": "api.notify->ext.gmail",
+       "label": "email",
+       "type": "event"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

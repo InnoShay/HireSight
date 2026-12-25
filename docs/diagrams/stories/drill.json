@@ -1,0 +1,117 @@
+{
+ "id": "drill",
+ "title": "Failure drill",
+ "minutes": 4,
+ "audience": "engineer",
+ "chapters": [
+  {
+   "title": "Pull a plug",
+   "question": "What breaks when a dependency goes dark?",
+   "answer": "Sign-in, hosting, the server routes and the model host can each stop a ranking.",
+   "steps": [
+    {
+     "view": "failure",
+     "focus": [
+      "api.analysis",
+      "ext.gemini"
+     ],
+     "caption": "If Gemini fails, the order stays, because the order never depended on it.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.analysis->ext.gemini",
+       "label": "no answer",
+       "type": "error"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "page.results",
+      "store.history"
+     ],
+     "caption": "The route reports the failure, yet the page says Complete and saves placeholder text.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->store.history",
+       "label": "the finished run",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "page.results",
+      "api.analysis"
+     ],
+     "caption": "If the request itself fails, the page shows Basic mode and saves and emails nothing.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.results->api.analysis",
+       "label": "no reply",
+       "type": "error"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "ext.usehost"
+     ],
+     "caption": "If the model files cannot be fetched, there is no ranking at all.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.quickrank->ext.usehost",
+       "label": "unreachable",
+       "type": "error"
+      }
+     ]
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "ext.fireauth"
+     ],
+     "caption": "Without Firebase sign-in the dashboard and results screens do not open.",
+     "notes": ""
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "app.server"
+     ],
+     "caption": "If the server routes are down, nothing can be parsed or ranked.",
+     "notes": ""
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "ext.firestore"
+     ],
+     "caption": "Without the database a run is shown but not saved.",
+     "notes": ""
+    },
+    {
+     "view": "failure",
+     "focus": [
+      "ext.gmail"
+     ],
+     "caption": "Without mail nothing changes on screen.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "api.notify->ext.gmail",
+       "label": "refused",
+       "type": "error"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "id": "flow-signin",
+ "title": "Signing in",
+ "minutes": 2,
+ "audience": "everyone",
+ "chapters": [
+  {
+   "title": "Signing in",
+   "question": "How does someone get in?",
+   "answer": "Firebase signs them in; the screens wait for that answer.",
+   "steps": [
+    {
+     "view": "flow-signin",
+     "focus": [
+      "page.login"
+     ],
+     "caption": "The visitor enters email and password, or picks Google or GitHub.",
+     "notes": ""
+    },
+    {
+     "view": "flow-signin",
+     "focus": [
+      "ext.fireauth"
+     ],
+     "caption": "Firebase checks the credentials and returns a user.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.login->ext.fireauth",
+       "label": "credentials",
+       "type": "request"
+      }
+     ]
+    },
+    {
+     "view": "flow-signin",
+     "focus": [
+      "store.users"
+     ],
+     "caption": "New accounts get a profile record.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "page.login->store.users",
+       "label": "profile",
+       "type": "write"
+      }
+     ]
+    },
+    {
+     "view": "flow-signin",
+     "focus": [
+      "ui.loader"
+     ],
+     "caption": "A short timed animation plays, then the dashboard opens.",
+     "notes": ""
+    },
+    {
+     "view": "flow-signin",
+     "focus": [
+      "ui.guard"
+     ],
+     "caption": "Each guarded screen waits for the user, or returns to sign-in.",
+     "notes": "",
+     "packets": [
+      {
+       "edge": "ui.guard->ext.fireauth",
+       "label": "current user",
+       "type": "event"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
