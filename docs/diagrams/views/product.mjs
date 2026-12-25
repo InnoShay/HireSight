@@ -2,7 +2,7 @@
 const R = (rel, extra = {}) => ({ rel, ...extra });
 const step = (id, x, y, name, sub = '') => [id, x, y, 270, 80, { name, sub }];
 
-export default [
+const plates = [
   {
     id: 'overview', plate: 1, scope: 'Overview', type: 'graph',
     title: 'Resumes are ranked by similarity first, then explained',
@@ -215,3 +215,5 @@ export default [
     ],
   },
 ];
+
+export default plates;

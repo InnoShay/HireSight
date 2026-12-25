@@ -2,7 +2,7 @@
 // SVG and PNG per plate, a PDF handbook, a filmstrip per story, and a video of the grand tour.
 //   npm run export              everything
 //   npm run export -- --no-video
-import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';

@@ -1614,7 +1614,7 @@ body.still .traveller{display:none}
       let k = 0;
       const hop = () => {
         if (me !== ride || state.view !== viewId || k >= play.length) { if (me === ride && state.view === viewId) { riding = false; X.emphasise(); X.fly(X.home(), 900); } return; }
-        const [edge, text, type] = play[k];
+        const [edge, , type] = play[k];
         const r = cur.routes.get(edge);
         k += 1;
         if (!r) { hop(); return; }

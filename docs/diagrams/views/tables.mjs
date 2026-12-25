@@ -11,7 +11,7 @@ const table = (id, group, plate, scope, title, question, columns) => ({
   rows: groups[group].map((r) => [r.ref || '', ...r.cells]),
 });
 
-export default [
+const plates = [
   table('rules', 'rules', 37, 'Rules', 'The limits and defaults that decide what a recruiter gets', 'What are the rules behind the screens?', [['Rule', 2.4], ['What happens', 5], ['Where', 2.4]]),
   table('results', 'results', 39, 'Results', 'One analysis feeds the reasons, figures and reports on Results', 'What do the figures, comparison and reports on Results come from?', [['Feature', 2.6], ['What happens', 7.4]]),
   table('behaviour', 'behaviour', 40, 'Behaviour', 'Pages read once and keep their state in the tab', 'What happens in the everyday edge cases?', [['Situation', 3], ['What happens', 7]]),
@@ -26,3 +26,5 @@ export default [
   table('states-ui', 'screenstates', 31, 'Screen states', 'Screens show loading and empty states while they work and wait', 'What does a screen show while waiting, empty or broken?', [['Screen', 1.8], ['Loading', 2.4], ['Empty', 2.4], ['Error', 3.4]]),
   table('client-state', 'clientstate', 32, 'Client state', 'The browser holds the working session; little outlives the tab', 'What is kept on the device, and for how long?', [['Kept', 3], ['Where', 3], ['For how long', 4]]),
 ];
+
+export default plates;

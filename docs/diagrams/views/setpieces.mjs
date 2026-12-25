@@ -1,5 +1,5 @@
 // Set pieces. They point at model elements; what each outage affects is in model/lenses.json.
-export default () => [
+const plates = () => [
   {
     id: 'plug', plate: 33, scope: 'Pull the plug', type: 'plug', parent: 'containers',
     title: 'Take a service away and see what still works',
@@ -42,3 +42,5 @@ export default () => [
     ledger: { x: 520, y: 90, w: 520 },
   },
 ];
+
+export default plates;
