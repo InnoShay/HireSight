@@ -90,6 +90,7 @@ const sStories = stories.filter((s) => s.audience !== 'engineer').map((s) => ({
   ...s,
   chapters: s.chapters.map((c) => ({ ...c, steps: c.steps.filter((t) => sViews.some((v) => v.id === t.view) && !t.focus.some((f) => hidden.has(f))).map((t) => ({ ...t, notes: paths.test(t.notes || '') ? '' : t.notes })) })).filter((c) => c.steps.length),
 }));
+for (const view of sViews) if (view.legend) view.legend = view.legend.replace('Zoom in for source files · ', '');
 const shareable = page({ edition: 'shareable', elements: elements.filter((e) => !hidden.has(e.id)).map(clean), relations: relations.filter((r) => !hidden.has(r.from) && !hidden.has(r.to)).map((r) => ({ ...r, evidence: [] })), views: sViews, stories: sStories, meta: { ...meta, stale: [] } });
 const data = shareable.slice(shareable.indexOf('window.ATLAS='), shareable.indexOf('/* HireSight Atlas engine'));
 const tracked = execFileSync('git', ['-C', root, 'ls-files', 'app', 'lib', 'firebase'], { encoding: 'utf8' }).split('\n').filter(Boolean);

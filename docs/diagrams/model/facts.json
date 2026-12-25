@@ -44,8 +44,8 @@
   {
    "cells": [
     "Keyword matching and keyword extraction",
-    "Not supported",
-    "The order uses embeddings alone"
+    "Partial",
+    "Reported by the model; the order uses embeddings alone"
    ],
    "evidence": [
     {
@@ -203,7 +203,7 @@
     "Results",
     "Skeletons and typing game",
     "Returns to the dashboard",
-    "“Basic mode” badge"
+    "“Basic mode” if the request fails; “Complete” with placeholders if the model fails"
    ],
    "evidence": [
     {
@@ -365,7 +365,7 @@
     "Saved run",
     "After the analysis answers",
     "Firestore history",
-    "Delete all history, or delete account"
+    "Delete all history"
    ],
    "evidence": [
     {
@@ -380,7 +380,7 @@
     "Profile",
     "First sign-in or sign-up",
     "Firestore users",
-    "Delete account"
+    "Account deletion in Settings (asks for a password)"
    ],
    "evidence": [
     {
@@ -439,7 +439,7 @@
    "cells": [
     "Metrics, tracing, alerts",
     "None in the repository",
-    "Planned"
+    "Not built"
    ],
    "evidence": [
     {
@@ -452,7 +452,7 @@
    "cells": [
     "Backup and restore",
     "None configured in the repository",
-    "Planned"
+    "Not built"
    ],
    "evidence": [
     {
@@ -466,7 +466,7 @@
    "cells": [
     "Retry after a model error",
     "None: one call, then a placeholder",
-    "Planned"
+    "Not built"
    ],
    "evidence": [
     {
@@ -524,7 +524,7 @@
    "cells": [
     "Automated tests",
     "None",
-    "Planned"
+    "Not built"
    ],
    "evidence": [
     {
@@ -679,7 +679,7 @@
     "POST /api/parse-pdf",
     "form: file",
     "text",
-    "500 with a message"
+    "400 or 500 with a message"
    ],
    "evidence": [
     {
@@ -694,7 +694,7 @@
     "POST /api/upload-resume",
     "form: file",
     "id, filename, rawText",
-    "500 with a message"
+    "400 or 500 with a message"
    ],
    "evidence": [
     {

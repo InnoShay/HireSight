@@ -101,15 +101,15 @@
       h('path', { class: 'icon', d: ICONS[e.kind], transform: `translate(${x + 26} ${y + 32})` }, head);
       h('text', { class: 'name', x: x + 48, y: y + 30 }, head).textContent = opt.name || e.name;
       h('text', { class: 'sub', x: x + 48, y: y + 48 }, head).textContent = e.tech;
-      const rowH = Math.min(46, (hh - 72) / opt.holds.length);
+      const rowH = opt.row || Math.min(46, (hh - 72) / opt.holds.length);
       const list = h('g', { class: 'list' }, g);
       opt.holds.forEach((child, k) => {
         const yy = y + 72 + k * rowH;
         h('path', { class: 'inner', d: `M${x + 14} ${yy}h${w - 28}` }, list);
         const name = el.get(child).name.replace('POST ', '');
-        h('text', { class: 'item', x: x + 20, y: yy + rowH / 2 + 4 }, list).textContent = name;
+        h('text', { class: 'item', x: x + 20, y: opt.row ? yy + 13 : yy + rowH / 2 + 4 }, list).textContent = name;
         const file = el.get(child).evidence?.[0]?.file;
-        if (file) h('text', { class: 'file lod', x: x + 20, y: yy + rowH / 2 + 17 }, list).textContent = file;
+        if (file) h('text', { class: 'file lod', x: x + 20, y: opt.row ? yy + 24 : yy + rowH / 2 + 17 }, list).textContent = file;
       });
       const count = h('text', { class: 'count far-only', x: x + w / 2, y: y + hh / 2 + 10, 'text-anchor': 'middle' }, g);
       count.textContent = opt.holds.length;
@@ -227,8 +227,9 @@
     for (let i = 0; i < 4; i += 1) h('text', { class: 'rank', x: x + 8, y: y + i * 62 + 39, style: 'font:600 22px var(--serif);fill:var(--muted)' }, g).textContent = i + 1;
     SLIPS.forEach(([file, score, why, rank], arrival) => {
       const s = h('g', { class: 'slip', style: `--a:${y + arrival * 62}px;--r:${y + rank * 62}px` }, g);
-      h('text', { x: x + 34, y: 27, style: 'font:13px var(--mono)' }, s).textContent = file;
-      h('text', { class: 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
+      h('text', { class: 'fn', x: x + 34, y: 27 }, s).textContent = file;
+      h('text', { class: rank === 2 ? 'score twinbase' : 'score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = `${score}%`;
+      if (rank === 2) h('text', { class: 'dup score', x: x + w, y: 27, 'text-anchor': 'end', style: 'font-weight:600' }, s).textContent = '74%';
       h('text', { class: 'why sub', x: x + 34, y: 47 }, s).textContent = why;
       if (rank === 1) h('text', { class: 'dup stat', x: x + 34, y: 47, style: 'fill:var(--write);font-size:13px;letter-spacing:.12em' }, s).textContent = 'DUPLICATE';
     });
@@ -370,7 +371,7 @@
     };
     requestAnimationFrame(tick);
   }
-  const home = () => [0, -8, 1320, Math.max(656, (current?.height || 640) + 16)];
+  const home = () => [-8, -8, 1336, Math.max(656, (current?.height || 640) + 16)];
 
   /* ---------- packets: one loop, paused when hidden ---------- */
   const SHAPES = {
@@ -417,11 +418,13 @@
     const names = { request: 'request', response: 'response', write: 'write', event: 'event', error: 'failure' };
     for (const t of types) {
       const s = html('span', { class: `t-${t}` }, box);
-      const k = h('svg', { viewBox: '-13 -8 26 16' }, s);
+      const k = h('svg', { viewBox: '-26 -8 52 16', class: `route ${t}` }, s);
+      h('path', { class: 'line', d: 'M-26 0H26' }, k);
       h('path', { d: SHAPES[t], style: 'fill:var(--c)' }, k);
       s.append(names[t]);
     }
     for (const k of kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' ? 'dashed' : 'dotted'}` }, box);
+    if (!state.motion && view.play) html('span', { text: 'numbers = order' }, box);
     if (view.legend) html('span', { text: view.legend }, box);
   }
 
@@ -667,8 +670,14 @@
         const len = r.path.getTotalLength();
         const labels = [...svg.querySelectorAll('text')].filter((t) => !t.closest('.stepno, .node') && t.getClientRects().length).map((t) => t.getBBox());
         const clear = (p) => !labels.some((b) => p.x + 11 > b.x && p.x - 11 < b.x + b.width && p.y + 11 > b.y && p.y - 11 < b.y + b.height);
-        const spots = [0.82, 0.92, 0.68, 0.55, 0.42, 0.3].map((f) => r.path.getPointAtLength(len * f));
-        const at = spots.find(clear) || spots[0];
+        const straight = (d) => {
+          const [a, b] = [r.path.getPointAtLength(d - 12), r.path.getPointAtLength(d + 12)];
+          return Math.abs(a.x - b.x) < 0.5 || Math.abs(a.y - b.y) < 0.5;
+        };
+        const taken = [...svg.querySelectorAll('.order circle')].map((c) => [c.cx.baseVal.value, c.cy.baseVal.value]);
+        const free = (p) => clear(p) && taken.every(([x, y]) => Math.hypot(p.x - x, p.y - y) > 26);
+        const spots = [0.82, 0.7, 0.62, 0.5, 0.4, 0.3, 0.22, 0.15, 0.1].map((f) => len * f).filter((d) => len - d >= 28 && straight(d)).map((d) => r.path.getPointAtLength(d));
+        const at = spots.find(free) || spots[0] || r.path.getPointAtLength(len * 0.5);
         const n = h('g', { class: 'stepno order' }, r.g);
         h('circle', { cx: at.x, cy: at.y, r: 10 }, n);
         h('text', { x: at.x, y: at.y + 4 }, n).textContent = i + 1;
@@ -794,7 +803,7 @@
       h('rect', { x: 80, y: 0, width: 440, height: 44, rx: 2, style: 'fill:var(--surface);stroke:var(--rule)' }, g);
       h('text', { x: 100, y: 27, style: 'font:14px var(--mono)' }, g).textContent = `resume_${'abcdef'[rank]}.pdf`;
       h('path', { d: `M270 22h${170 - rank * 22}`, style: `stroke:${rank === 0 ? 'var(--accent)' : 'var(--rule)'};stroke-width:3;fill:none` }, g);
-      h('text', { x: 504, y: 27, 'text-anchor': 'end', style: 'font:600 14px var(--sans)' }, g).textContent = `${[86, 79, 71, 64, 52, 41][rank]}%`;
+      h('text', { x: 504, y: 27, 'text-anchor': 'end', style: 'font:600 14px var(--sans)' }, g).textContent = `${[82, 74, 61, 48, 39, 27][rank]}%`;
       return { g, rank };
     });
     h('text', { x: 520, y: 446, 'text-anchor': 'end', style: 'font:500 12px var(--sans);letter-spacing:.14em;fill:var(--muted)' }, art).textContent = 'ILLUSTRATIVE';
