@@ -154,6 +154,7 @@
      ],
      "caption": "At least three resumes and a job description go to quick rank.",
      "notes": "",
+     "screen": "arrival",
      "packets": [
       {
        "edge": "page.dashboard->api.quickrank",
@@ -170,6 +171,7 @@
      ],
      "caption": "The server turns each text into numbers and measures how close each resume is to the job.",
      "notes": "",
+     "screen": "arrival",
      "packets": [
       {
        "edge": "api.quickrank->ext.usehost",
@@ -186,6 +188,7 @@
      ],
      "caption": "The ranking appears at once, before any explanation.",
      "notes": "",
+     "screen": "ranked",
      "packets": [
       {
        "edge": "page.dashboard->store.session",
@@ -223,7 +226,8 @@
     {
      "view": "heartbeat",
      "focus": [
-      "rule.similarity"
+      "rule.similarity",
+      "api.analysis"
      ],
      "caption": "The explanations arrive, but no rank moves. The score came from similarity alone.",
      "notes": "An experience bonus exists only in a route that no screen calls."

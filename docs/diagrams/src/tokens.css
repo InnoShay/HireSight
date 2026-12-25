@@ -1,0 +1,12 @@
+/* Obsidian and Ivory. The accent is HireSight's blue, deepened and softened; it replaces champagne. */
+:root {
+  --canvas:#0C0B0A; --surface:#14120F; --raised:#1D1A15; --hairline:#302B23; --rule:#4A4336;
+  --text:#F1EBDF; --muted:#A39B8C; --accent:#A3A6D4; --response:#93AE96; --event:#C49AA6; --write:#CF8B66; --error:#E2705D;
+  --wash:rgba(12,11,10,0.86);
+  --serif:'Cormorant Garamond', serif; --sans:'Hanken Grotesk', sans-serif; --mono:'IBM Plex Mono', monospace;
+}
+:root[data-theme='ivory'] {
+  --canvas:#F4F0E7; --surface:#FBF9F3; --raised:#ECE6DA; --hairline:#D6CDBB; --rule:#A89C85;
+  --text:#171512; --muted:#5B5449; --accent:#474A86; --response:#416148; --event:#7A4356; --write:#934523; --error:#9E2A1F;
+  --wash:rgba(244,240,231,0.9);
+}

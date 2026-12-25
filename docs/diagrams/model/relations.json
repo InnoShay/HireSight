@@ -1,6 +1,134 @@
 {
  "relations": [
   {
+   "id": "person.visitor->app.web",
+   "from": "person.visitor",
+   "to": "app.web",
+   "carries": "reads pages and sends messages",
+   "protocol": "browser",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/landing/LandingPage.tsx",
+     "symbol": "/login"
+    }
+   ]
+  },
+  {
+   "id": "app.web->ext.fireauth",
+   "from": "app.web",
+   "to": "ext.fireauth",
+   "carries": "sign-in",
+   "protocol": "Firebase Auth SDK",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/login/page.jsx",
+     "symbol": "signInWithEmailAndPassword"
+    }
+   ]
+  },
+  {
+   "id": "app.web->ext.firestore",
+   "from": "app.web",
+   "to": "ext.firestore",
+   "carries": "profile and history",
+   "protocol": "Firestore SDK",
+   "mode": "sync",
+   "type": "write",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "addDoc(collection(db, \"history\")"
+    }
+   ]
+  },
+  {
+   "id": "app.web->ext.web3forms",
+   "from": "app.web",
+   "to": "ext.web3forms",
+   "carries": "contact message",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/contact/page.tsx",
+     "symbol": "api.web3forms.com/submit"
+    }
+   ]
+  },
+  {
+   "id": "app.web->ext.watson",
+   "from": "app.web",
+   "to": "ext.watson",
+   "carries": "chat widget",
+   "protocol": "HTTPS",
+   "mode": "async",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/components/WatsonChat.jsx",
+     "symbol": "script.src"
+    }
+   ]
+  },
+  {
+   "id": "app.server->ext.gemini",
+   "from": "app.server",
+   "to": "ext.gemini",
+   "carries": "prompts",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "generativelanguage.googleapis.com"
+    }
+   ]
+  },
+  {
+   "id": "app.server->ext.usehost",
+   "from": "app.server",
+   "to": "ext.usehost",
+   "carries": "model files",
+   "protocol": "HTTPS",
+   "mode": "sync",
+   "type": "request",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/quick-rank/route.js",
+     "symbol": "use.load()"
+    }
+   ]
+  },
+  {
+   "id": "app.server->ext.gmail",
+   "from": "app.server",
+   "to": "ext.gmail",
+   "carries": "email",
+   "protocol": "SMTP",
+   "mode": "async",
+   "type": "event",
+   "status": "built",
+   "evidence": [
+    {
+     "file": "app/api/send-notification/route.js",
+     "symbol": "sendMail"
+    }
+   ]
+  },
+  {
    "id": "person.recruiter->app.web",
    "from": "person.recruiter",
    "to": "app.web",

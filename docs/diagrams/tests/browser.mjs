@@ -1,0 +1,144 @@
+// Opens the built Atlas from disk and measures what is actually on screen.
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { chromium } from 'playwright';
+
+const atlas = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = join(atlas, 'test-results');
+mkdirSync(shots, { recursive: true });
+const errors = [];
+const sizes = [[1280, 720], [1440, 900], [1920, 1080]];
+const browser = await chromium.launch();
+
+/* Runs inside the page: overlaps, lines through boxes, clipped or tiny text. */
+function measure(minLabel) {
+  const out = [];
+  const plate = document.querySelector('#plate');
+  const rect = (n) => n.getBoundingClientRect();
+  const hit = (a, b, pad = 0) => a.left < b.right - pad && b.left < a.right - pad && a.top < b.bottom - pad && b.top < a.bottom - pad;
+  const nodes = [...plate.querySelectorAll('.node')].map((g) => ({ id: g.dataset.id, r: rect(g.querySelector('.body')), g }));
+  nodes.forEach((a, i) => nodes.slice(i + 1).forEach((b) => { if (hit(a.r, b.r, 1)) out.push(`boxes overlap: ${a.id} / ${b.id}`); }));
+  const labels = [...plate.querySelectorAll('.route > text')].map((t) => ({ t: t.textContent, r: rect(t) }));
+  labels.forEach((a, i) => {
+    labels.slice(i + 1).forEach((b) => { if (hit(a.r, b.r, 1)) out.push(`labels overlap: "${a.t}" / "${b.t}"`); });
+    nodes.forEach((n) => { if (hit(a.r, n.r, 2)) out.push(`label on box: "${a.t}" / ${n.id}`); });
+  });
+  for (const route of plate.querySelectorAll('.route')) {
+    const path = route.querySelector('path.line');
+    const m = path.getScreenCTM();
+    const len = path.getTotalLength();
+    const ends = (route.dataset.id || '').split('->');
+    const crossed = new Set();
+    for (let d = 6; d < len - 6; d += 4) {
+      const p = path.getPointAtLength(d).matrixTransform(m);
+      for (const n of nodes) if (!ends.includes(n.id) && p.x > n.r.left + 2 && p.x < n.r.right - 2 && p.y > n.r.top + 2 && p.y < n.r.bottom - 2) crossed.add(n.id);
+    }
+    for (const id of crossed) out.push(`line through box: ${route.dataset.id || 'message'} / ${id}`);
+  }
+  for (const n of nodes) {
+    for (const t of n.g.querySelectorAll('text')) {
+      if (getComputedStyle(t.closest('.lod') || t).opacity === '0') continue;
+      const r = rect(t);
+      if (r.right > n.r.right + 1 || r.bottom > n.r.bottom + 1) out.push(`text leaves its box: ${n.id} "${t.textContent}"`);
+    }
+  }
+  for (const t of plate.querySelectorAll('text')) {
+    if (!t.textContent.trim() || t.closest('.lod')) continue;
+    const size = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
+    if (size < minLabel) out.push(`text ${size.toFixed(1)}px: "${t.textContent.slice(0, 30)}"`);
+  }
+  const sheet = plate.getBoundingClientRect();
+  for (const t of plate.querySelectorAll('text')) {
+    const r = rect(t);
+    if (!document.body.classList.contains('story') && r.width && (r.left < sheet.left - 2 || r.right > sheet.right + 2 || r.bottom > sheet.bottom + 2)) out.push(`text off the sheet: "${t.textContent.slice(0, 30)}"`);
+  }
+  return out;
+}
+
+for (const file of ['index.html', 'shareable.html']) {
+  for (const [width, height] of file === 'index.html' ? sizes : sizes.slice(1, 2)) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`${file} console: ${m.text()}`); });
+    page.on('pageerror', (e) => errors.push(`${file} page error: ${e.message}`));
+    page.on('request', (r) => { if (!/^(file|data):/.test(r.url())) errors.push(`${file} used the network: ${r.url()}`); });
+    const url = pathToFileURL(join(atlas, file)).href;
+    const started = Date.now();
+    await page.goto(url);
+    await page.waitForSelector('body[data-ready]');
+    if (Date.now() - started > 2000) errors.push(`${file} took ${Date.now() - started} ms to open`);
+    const tag = `${file.replace('.html', '')}-${width}`;
+    await page.screenshot({ path: join(shots, `${tag}-cover.png`) });
+    const { views, stories } = await page.evaluate(() => ({ views: window.ATLAS.views.map((v) => v.id), stories: window.ATLAS.stories.map((s) => ({ id: s.id, n: s.chapters.reduce((a, c) => a + c.steps.length + 1, 0) })) }));
+    for (const theme of ['obsidian', 'ivory']) {
+      for (const id of views) {
+        await page.evaluate(([v, t]) => { document.documentElement.dataset.theme = t; window.atlas.go({ view: v }); }, [id, theme]);
+        await page.waitForTimeout(120);
+        for (const e of await page.evaluate(measure, width >= 1440 ? 11 : 9.5)) errors.push(`${file} ${width} ${id}: ${e}`);
+        await page.screenshot({ path: join(shots, `${tag}-${theme}-${id}.png`) });
+      }
+    }
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'obsidian'; });
+    for (const s of stories) {
+      const read = () => page.evaluate(() => JSON.stringify([document.querySelector('#caption').textContent, document.querySelector('#plate').getAttribute('viewBox'), [...document.querySelectorAll('.node.focus, .route.live')].map((n) => n.dataset.id), document.querySelector('.ledger')?.dataset.screen]));
+      const forward = [];
+      await page.evaluate((id) => window.atlas.go({ story: id, step: 1 }), s.id);
+      for (let i = 0; i < s.n; i += 1) {
+        if (i) await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(60);
+        forward.push(await read());
+        for (const e of await page.evaluate(measure, width >= 1440 ? 11 : 9.5)) errors.push(`${file} ${width} ${s.id} step ${i + 1}: ${e}`);
+        if (width === 1440 && ['tour', 'flow-rank'].includes(s.id)) await page.screenshot({ path: join(shots, `${tag}-${s.id}-${String(i + 1).padStart(2, '0')}.png`) });
+      }
+      for (let i = s.n - 2; i >= 0; i -= 1) {
+        await page.keyboard.press('ArrowLeft');
+        await page.waitForTimeout(60);
+        if (await read() !== forward[i]) errors.push(`${file} ${s.id} step ${i + 1} differs going backwards`);
+      }
+    }
+    await page.close();
+  }
+}
+/* interaction: keyboard, dive, folio, search, zoom */
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.on('pageerror', (e) => errors.push(`interaction page error: ${e.message}`));
+  await page.goto(pathToFileURL(join(atlas, 'index.html')).href);
+  await page.waitForSelector('body[data-ready]');
+  const expect = async (what, fn) => { try { await page.waitForFunction(fn, null, { timeout: 4000 }); } catch { errors.push(`interaction: ${what}`); } };
+  await page.locator('#explore').focus();
+  await page.keyboard.press('Enter');
+  await expect('cover does not open the map by keyboard', () => location.hash.includes('view='));
+  await page.evaluate(() => window.atlas.go({ view: 'containers' }));
+  await page.locator('.node[data-id="app.server"]').focus();
+  await page.keyboard.press('Enter');
+  await expect('Enter does not dive', () => location.hash.includes('view=components-server'));
+  await page.keyboard.press('Escape');
+  await expect('Escape does not come back out', () => location.hash.includes('view=containers'));
+  await page.goBack();
+  await expect('browser back fails', () => location.hash.includes('view=components-server'));
+  await page.locator('.node[data-id="api.quickrank"] .name').click();
+  await expect('clicking a box opens no folio', () => !document.querySelector('#folio').hidden && location.hash.includes('sel=api.quickrank'));
+  await page.screenshot({ path: join(shots, 'folio.png') });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.keyboard.type('gemini');
+  await page.keyboard.press('Enter');
+  await expect('search does not fly to a result', () => location.hash.includes('sel=ext.gemini'));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.atlas.go({ view: 'containers' }));
+  await page.mouse.move(600, 500);
+  for (let i = 0; i < 4; i += 1) await page.mouse.wheel(0, -200);
+  await expect('zoom does not reveal detail', () => document.querySelector('#plate').classList.contains('near'));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(shots, 'zoom.png') });
+  await page.evaluate(() => window.atlas.go({ story: window.ATLAS.stories[0].id, step: 3 }));
+  for (const key of ['s', 'o', 'Escape', '?', 'Escape', 't', 'm', 'r']) await page.keyboard.press(key);
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press(i % 3 ? 'ArrowRight' : 'ArrowLeft');
+  await expect('story lost after fast keys', () => location.hash.includes('story='));
+  await page.close();
+}
+await browser.close();
+const unique = [...new Set(errors)];
+if (unique.length) { console.error(`BROWSER TEST FAILED (${unique.length})\n - ${unique.slice(0, 60).join('\n - ')}`); process.exit(1); }
+console.log('BROWSER TEST PASSED');
