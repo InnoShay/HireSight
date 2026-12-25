@@ -67,7 +67,7 @@ const essential = [
       R('page.settings->ext.fireauth', { ao: 20, bo: 20, seg: 2, at: 0.5, label: 'delete account' }),
       R('store.users->store.history', { a: 't', b: 'b', ao: 60, bo: 60, label: 'owns' }),
     ],
-    notes: [['history and users are Firestore collections. The browser reads and writes them itself. Results also reads the profile, for the email greeting. Reopening a run in History copies it into the tab.', 1040, 250, 270]],
+    notes: [['history and users are Firestore collections. The browser reads and writes them itself. Results also reads the profile, for the email greeting. Reopening a run in History copies it into the tab.', 1040, 250, 210]],
   },
   {
     id: 'failure', plate: 19, scope: 'Failure', type: 'graph',

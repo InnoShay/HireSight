@@ -39,6 +39,7 @@ function measure(minLabel) {
   if (document.body.classList.contains('story') && !document.querySelector('#chapter')) {
     const sheetBox = plate.getBoundingClientRect();
     for (const n of nodes) if (hit(n.r, sheetBox) && (n.r.left < sheetBox.left - 1 || n.r.top < sheetBox.top - 1 || n.r.right > sheetBox.right + 1 || n.r.bottom > sheetBox.bottom + 1)) out.push(`camera slices ${n.id}`);
+    for (const t of plate.querySelectorAll('.note')) { const r = t.getBoundingClientRect(); if (hit(r, sheetBox) && (r.left < sheetBox.left - 1 || r.right > sheetBox.right + 1 || r.bottom > sheetBox.bottom + 1)) out.push(`footnote clipped: ${t.textContent.slice(0, 30)}`); }
   }
   for (const n of nodes) {
     if (n.g.classList.contains('person')) continue;

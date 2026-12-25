@@ -258,7 +258,7 @@
       if (view.ledger) drawLedger(layer, view.ledger);
       (view.notes || []).forEach(([text, x, y, w]) => {
         const t = h('text', { class: 'note', x, y }, layer);
-        wrap(t, text, w, x, 18, 5);
+        wrap(t, text, w, x, 20, 10);
       });
       return { nodes, routes };
     },
