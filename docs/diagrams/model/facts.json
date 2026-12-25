@@ -141,6 +141,86 @@
    "ref": "page.analytics"
   }
  ],
+ "results": [
+  {
+   "cells": [
+    "Explaining a ranking",
+    "One Gemini call for the whole group, not one per candidate"
+   ],
+   "evidence": [
+    {
+     "file": "app/api/ai-analysis/route.js",
+     "symbol": "candidates.map"
+    }
+   ],
+   "ref": "api.analysis"
+  },
+  {
+   "cells": [
+    "Comparing candidates",
+    "Two at a time, from what is already loaded; nothing is analysed again"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "toggleCompare"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Must-Have Skill Match Rate",
+    "The share of candidates whose count of matched keywords is at least half the count of must-have skills; it does not check which skills"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "Must-Have Skill Match Rate"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "CSV and PDF reports",
+    "Made in the browser from the loaded results; no server route"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "exportPDF"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Summary email",
+    "Subject uses the job title the model infers; lists the top five and the total count"
+   ],
+   "evidence": [
+    {
+     "file": "app/results/page.jsx",
+     "symbol": "job_title"
+    }
+   ],
+   "ref": "page.results"
+  },
+  {
+   "cells": [
+    "Theme choice",
+    "Kept in this browser only; it does not follow the account"
+   ],
+   "evidence": [
+    {
+     "file": "app/components/ThemeToggle.jsx",
+     "symbol": "localStorage"
+    }
+   ],
+   "ref": "page.settings"
+  }
+ ],
  "absent": [
   {
    "cells": [

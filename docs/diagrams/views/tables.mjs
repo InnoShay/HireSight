@@ -13,6 +13,7 @@ const table = (id, group, plate, scope, title, question, columns) => ({
 
 export default [
   table('rules', 'rules', 37, 'Rules', 'The limits and defaults that decide what a recruiter gets', 'What are the rules behind the screens?', [['Rule', 2.4], ['What happens', 5], ['Where', 2.4]]),
+  table('results', 'results', 39, 'Results', 'The results screen reuses one analysis for everything it shows', 'What do the figures, comparison and reports on Results come from?', [['Feature', 2.6], ['What happens', 7.4]]),
   table('absent', 'absent', 38, 'Not here', 'Some things a reader may expect do not exist', 'What is not in the product?', [['Expected', 3], ['Answer', 7]]),
   table('api', 'api', 24, 'API', 'Seven POST routes take files or text and answer in JSON', 'What can the server be asked to do?', [['Route', 2.6], ['Takes', 2.4], ['Returns', 2.8], ['On failure', 2.2]]),
   table('integrations', 'integrations', 25, 'Integrations', 'Eight outside services; without the encoder files there is no ranking', 'What is sent out, what comes back, and what if it does not?', [['Service', 2.2], ['Sent', 3], ['Received', 2.5], ['If it fails', 2.3]]),
