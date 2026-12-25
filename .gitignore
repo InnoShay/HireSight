@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# atlas (docs/diagrams)
+docs/diagrams/node_modules/
+docs/diagrams/test-results/
+docs/diagrams/.cache/
+docs/diagrams/dist-internal/
