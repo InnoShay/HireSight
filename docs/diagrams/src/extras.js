@@ -218,7 +218,7 @@
     const lens = L.lenses.find((l) => l.id === state.lens);
     svg.querySelectorAll('.lens').forEach((n) => n.remove());
     $('#lensbar')?.remove();
-    if (!lens || state.story || state.view === 'plug') return;
+    if (!lens || state.story || state.view === 'plug' || state.view === 'canvas') return;
     for (const n of cur.nodes.values()) {
       const word = lensTag(lens, n.e);
       n.g.classList.toggle('dim', !word);

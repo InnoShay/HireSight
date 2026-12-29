@@ -218,3 +218,5 @@ body.still #plate .atlas-canvas .tile *{transition:none}
 #plate .atlas-canvas .tile .tile-body .lod{opacity:0}#plate .atlas-canvas.l-deep .tile .tile-body .lod{opacity:1}
 #plate .atlas-canvas.l-mid .tile .tile-body .evidence,#plate .atlas-canvas.l-near .tile .tile-body .evidence,#plate .atlas-canvas.l-far .tile .tile-body .evidence{opacity:0}
 :root[data-theme=ivory] #plate .atlas-canvas.l-far .tile-body{opacity:1}
+#plate .atlas-canvas.plain .tile .tile-body .file{opacity:0}
+:root[data-theme=ivory] #plate .atlas-canvas.l-far .tile-body :is(.body,.line,.slab,.riser){stroke:var(--muted)}

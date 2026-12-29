@@ -20,7 +20,7 @@
 
   X.builders.canvas = (canvas, layer) => {
     // No entrance animation here: it would override the opacity each layer of detail is shown with.
-    layer.setAttribute('class', 'atlas-canvas');
+    layer.setAttribute('class', state.plain ? 'atlas-canvas plain' : 'atlas-canvas');
     const named = new Set(BANDS.flat().flatMap((d) => d[2] || []));
     const rest = [...views.keys()].filter((id) => id !== canvas.id && !named.has(id));
     const tiles = new Map();
@@ -73,7 +73,9 @@
       for (const n of body.querySelectorAll('[tabindex]')) n.removeAttribute('tabindex');
       for (const n of built.nodes.values()) {
         const ev = n.e?.evidence?.[0];
-        if (!ev || state.plain || !n.g.classList.contains('node')) continue;
+        if (!ev || state.plain || !n.g.classList.contains('node') || n.g.classList.contains('person')) continue;
+        const under = [...built.nodes.values()].some(({ box: o }) => o !== n.box && o.x < n.box.x + n.box.w && o.x + o.w > n.box.x && o.y >= n.box.y + n.box.h && o.y < n.box.y + n.box.h + 14);
+        if (under) continue;
         const full = `${ev.file} · ${ev.symbol}`;
         const fits = Math.floor(n.box.w / 5.45);
         h('text', { class: 'evidence', x: n.box.x, y: n.box.y + n.box.h + 11 }, n.g).textContent = full.length > fits ? `${full.slice(0, Math.max(1, fits - 1))}…` : full;
@@ -116,7 +118,10 @@
     };
     const arrive = (id) => { if (tiles.has(id)) { if (state.motion) X.fly(boxOf(id), 900); else X.fly(boxOf(id), 0); } };
     const open = (id, sel) => X.go(sel ? { view: id, sel } : { view: id }, { from: id });
+    let flown = { at: -1000, id: null };
     const tap = (target) => {
+      // The second half of a double click is not a second request, but its press stopped the flight: carry on.
+      if (performance.now() - flown.at < 350) { arrive(flown.id); return; }
       const tile = target.closest?.('.tile');
       if (!tile) return;
       const id = tile.dataset.id;
@@ -126,6 +131,8 @@
       const there = scaleOf([vx, vy, vw, vh]) >= scaleOf(fit) * 0.85 && Math.abs(vx + vw / 2 - fit[0] - fit[2] / 2) < fit[2] / 2 && Math.abs(vy + vh / 2 - fit[1] - fit[3] / 2) < fit[3] / 2;
       if (!there) {
         history.replaceState(null, '', `#view=canvas&at=${id}`);
+        X.stay();
+        flown = { at: performance.now(), id };
         arrive(id);
         return;
       }

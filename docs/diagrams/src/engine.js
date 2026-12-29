@@ -519,7 +519,7 @@
     if (changed) {
       svg.textContent = '';
       const layer = h('g', { class: enter && state.motion ? 'plate-enter' : '' }, svg);
-      current = { key, layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
+      current = { key, layer, packets: [], fresh: true, ...builders[view.type || 'graph'](view, layer) };
       state.view = view.id;
       const start = from ? [660 - 660 * 1.35, 320 - 320 * 1.35, 1320 * 1.35, 656 * 1.35] : home();
       flight += 1;
@@ -713,6 +713,8 @@
   }
   let arrived = '';
   function route() {
+    const before = arrived;
+    arrived = location.hash;
     const p = new URLSearchParams(location.hash.slice(1));
     const sheet = $('.sheet');
     if (sheet) sheet.remove();
@@ -741,8 +743,8 @@
     const from = state.from;
     state.from = null;
     show(p.get('view'), { from });
-    if (location.hash !== arrived) current.arrive?.(p.get('at'));
-    arrived = location.hash;
+    if (current.fresh || location.hash !== before) current.arrive?.(p.get('at'));
+    current.fresh = false;
     current.relook?.();
     clearPackets();
     for (const n of svg.querySelectorAll('.order')) n.remove();
@@ -920,7 +922,7 @@
     const kept = current.tap ? vb : null;
     state.view = null;
     route();
-    if (kept) { setBox(kept); current.relook(); }
+    if (kept) { flight += 1; setBox(kept); current.relook(); }
   };
   function help() {
     if ($('.sheet')) { $('.sheet').remove(); return; }
@@ -1083,5 +1085,5 @@
   document.body.classList.toggle('still', !state.motion);
   $('#verified').textContent = `Verified against commit ${A.meta.commit} on ${A.meta.verified}${A.meta.stale.length ? ` · ${A.meta.stale.length} items out of date` : ''}`;
   document.fonts.ready.then(() => { drawCover(); route(); requestAnimationFrame(loop); document.body.dataset.ready = '1'; });
-  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, zoomBy, head, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
+  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, zoomBy, head, stay: () => { arrived = location.hash; }, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
 })();
