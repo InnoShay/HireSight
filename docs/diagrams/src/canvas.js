@@ -1,7 +1,7 @@
 /* The whole atlas on one sheet: districts of plates around the system map, revealed in layers as you come closer. */
 (() => {
   const X = window.atlas;
-  const { h, html, views, svg, state } = X;
+  const { h, views, svg, state } = X;
   const PW = 1500;
   const PH = 960;
   const GAP = 420;
