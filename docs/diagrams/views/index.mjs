@@ -21,5 +21,8 @@ const living = {
 };
 const alive = (v) => (v.type === 'seq' ? { ...v, play: v.messages.flatMap((m, i) => (m[3] === 'error' ? [] : [[`m${i}`, '', m[3] || 'request']])) } : { ...v, ...living[v.id] });
 
-const plates = () => [...core, ...essential, ...flows, ...tables, ...product, ...setpieces()].map(alive).sort((a, b) => a.plate - b.plate);
+// Plate 0: every other plate on one sheet (drawn by src/canvas.js).
+const canvas = { id: 'canvas', plate: 0, scope: 'The whole atlas', type: 'canvas', title: 'Every plate on one sheet, from districts down to each box’s detail', question: 'Where does everything sit? Scroll to come closer; click a plate to fly to it, again to step inside.' };
+
+const plates = () => [canvas, ...core, ...essential, ...flows, ...tables, ...product, ...setpieces()].map(alive).sort((a, b) => a.plate - b.plate);
 export default plates;

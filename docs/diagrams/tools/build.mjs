@@ -69,7 +69,7 @@ function page(data) {
   const payload = JSON.stringify(data).replace(/</g, '\\u003c');
   const shell = read('src/shell.html');
   return shell.replace('/*STYLE*/', () => `${fonts}\n${read('src/tokens.css')}\n${read('src/style.css')}`)
-    .replace('/*DATA*/', () => `window.ATLAS=${payload}`).replace('/*ENGINE*/', () => `${read('src/engine.js')}\n${read('src/extras.js')}`);
+    .replace('/*DATA*/', () => `window.ATLAS=${payload}`).replace('/*ENGINE*/', () => `${read('src/engine.js')}\n${read('src/extras.js')}\n${read('src/canvas.js')}`);
 }
 const lenses = json('model/lenses.json');
 {

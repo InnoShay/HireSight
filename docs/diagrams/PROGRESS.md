@@ -20,7 +20,7 @@
 
 ## Completeness pass (after M5)
 - Checked against BRIEF sections 3, 5 and 6. Added: playback on the flow plates, sequence plates for reopening a run and the contact form, failure paths for sign-in, explaining and deletion, a first-load monogram, the pointer tilt on the exploded view, and swipe past chapter cards.
-- Still partial: the brief's single infinite canvas. Plates are separate sheets reached by diving, search and the Plates list; semantic zoom is on the map only.
+- The brief's single canvas, built next (M7): plate 0 holds every plate. `src/canvas.js` lays them out; a new plate joins a district there, or falls into Reference.
 
 ## Skipped, with reason
 - Ownership lens: no owners are declared anywhere. Time-lapse: the history shows file updates, not architecture growing. Sound: optional, not built. CI staleness check: proposed only; the repository has no CI.

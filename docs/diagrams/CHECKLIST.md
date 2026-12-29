@@ -73,6 +73,6 @@ E = essential, S = supporting, private = built only in the internal edition (fro
 | Trust lens | S | Sign-in screens and outside parties. Findings stay out of the public edition |
 | Rules, results behaviour, things that do not exist | E | `rules`, `results`, `behaviour`, `absent` |
 | Living plates | E | Flows play on the graph and sequence plates that show one; the domain structure and tables stay still |
-| One infinite canvas with semantic zoom for every plate | partial | Plates are separate sheets; only the map reveals more as you zoom |
+| One infinite canvas with semantic zoom for every plate | E | `canvas`: all plates in named districts round the map; districts and names, then titles and shapes, then detail, then source files |
 | Optional sound | skip | Not built |
 | Time-lapse | skip | History does not show the architecture growing |
