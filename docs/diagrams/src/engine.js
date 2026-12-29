@@ -747,7 +747,7 @@
         // Take the first spot on the route where the number covers no label.
         const len = r.path.getTotalLength();
         const labels = [...svg.querySelectorAll('text')].filter((t) => !t.closest('.stepno, .node') && t.getClientRects().length).map((t) => t.getBBox());
-        const clear = (p) => !labels.some((b) => p.x + 11 > b.x && p.x - 11 < b.x + b.width && p.y + 11 > b.y && p.y - 11 < b.y + b.height);
+        const clear = (p) => !labels.some((b) => p.x + 13 > b.x && p.x - 13 < b.x + b.width && p.y + 13 > b.y && p.y - 13 < b.y + b.height);
         const straight = (d) => {
           const [a, b] = [r.path.getPointAtLength(d - 12), r.path.getPointAtLength(d + 12)];
           return Math.abs(a.x - b.x) < 0.5 || Math.abs(a.y - b.y) < 0.5;

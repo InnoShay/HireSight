@@ -372,6 +372,11 @@
     ['Exploded view', 'The layers lifted apart', () => X.go({ view: 'exploded' })],
   ];
 
+  // The monogram is for the first load only; left in place it would replay when motion is switched back on.
+  const mono = $('#monogram');
+  mono?.addEventListener('animationend', () => mono.remove());
+  setTimeout(() => mono?.remove(), 1500);
+
   /* ---------- the lifted floors tilt very slightly with the pointer ---------- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   addEventListener('pointermove', (ev) => {

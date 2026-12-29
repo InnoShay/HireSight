@@ -9,7 +9,7 @@ const flows = [
     messages: [
       ['page.history', 'store.history', 'this account’s runs?', 'request', 'page.history->store.history'],
       ['store.history', 'page.history', 'saved runs', 'response'],
-      ['page.history', 'page.history', 'if it fails: logged only', 'error'],
+      ['page.history', 'page.history', 'if it fails: logged, list looks empty', 'error'],
       ['page.history', 'store.session', 'copy the chosen run', 'write'],
       ['store.session', 'page.results', 'read back; no model call', 'response'],
     ],
