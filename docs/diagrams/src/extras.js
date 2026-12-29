@@ -240,6 +240,7 @@
     const p = params();
     if (lens) p.set('lens', lens); else p.delete('lens');
     history.replaceState(null, '', `#${p}`);
+    X.stay();
   }
 
   /* ---------- trace one action across plates, down to files ---------- */
