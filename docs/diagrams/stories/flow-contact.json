@@ -10,12 +10,21 @@
    "answer": "To a form service, not to HireSight's server.",
    "steps": [
     {
-     "view": "context",
+     "view": "flow-contact",
+     "focus": [
+      "person.visitor",
+      "page.contact"
+     ],
+     "caption": "A visitor fills in their name, email, subject and message.",
+     "notes": ""
+    },
+    {
+     "view": "flow-contact",
      "focus": [
       "page.contact",
       "ext.web3forms"
      ],
-     "caption": "The contact form posts straight from the browser to Web3Forms.",
+     "caption": "The browser posts it straight to Web3Forms. No HireSight server route is involved.",
      "notes": "",
      "packets": [
       {
@@ -24,6 +33,14 @@
        "type": "request"
       }
      ]
+    },
+    {
+     "view": "flow-contact",
+     "focus": [
+      "page.contact"
+     ],
+     "caption": "Success shows a thank-you and clears the form; failure shows an error message.",
+     "notes": ""
     }
    ]
   }

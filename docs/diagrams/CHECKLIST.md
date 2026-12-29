@@ -24,7 +24,7 @@ E = essential, S = supporting, private = built only in the internal edition (fro
 | State machines | E | `states-run` (resume file, ranking run) |
 | Client state and caching | S | `client-state` |
 | Dependencies | S | `dependencies` |
-| Sequence diagrams, core flows | E | `flow-signin`, `flow-upload`, `heartbeat`, `flow-explain`, `flow-optimize`, `flow-delete` |
+| Sequence diagrams, core flows | E | `flow-signin`, `flow-upload`, `heartbeat`, `flow-explain`, `flow-optimize`, `flow-delete`, `flow-history`, `flow-contact` |
 | Token refresh | skip | Handled inside the Firebase SDK; nothing in this code |
 | Payment | skip | No payments |
 | Swimlanes | S | `journey` |
@@ -72,4 +72,7 @@ E = essential, S = supporting, private = built only in the internal edition (fro
 | Two product-specific set pieces | E | `one-resume`, `order` |
 | Trust lens | S | Sign-in screens and outside parties. Findings stay out of the public edition |
 | Rules, results behaviour, things that do not exist | E | `rules`, `results`, `behaviour`, `absent` |
+| Living plates | E | Flows play on the graph and sequence plates that show one; the domain structure and tables stay still |
+| One infinite canvas with semantic zoom for every plate | partial | Plates are separate sheets; only the map reveals more as you zoom |
+| Optional sound | skip | Not built |
 | Time-lapse | skip | History does not show the architecture growing |
