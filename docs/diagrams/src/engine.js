@@ -522,6 +522,7 @@
       current = { key, layer, packets: [], ...builders[view.type || 'graph'](view, layer) };
       state.view = view.id;
       const start = from ? [660 - 660 * 1.35, 320 - 320 * 1.35, 1320 * 1.35, 656 * 1.35] : home();
+      flight += 1;
       setBox(start);
       if (from) fly(home(), 700);
     }
@@ -710,6 +711,7 @@
     const hash = openHash(p);
     if (location.hash === hash) route(); else location.hash = hash;
   }
+  let arrived = '';
   function route() {
     const p = new URLSearchParams(location.hash.slice(1));
     const sheet = $('.sheet');
@@ -739,7 +741,9 @@
     const from = state.from;
     state.from = null;
     show(p.get('view'), { from });
-    current.arrive?.(p.get('at'));
+    if (location.hash !== arrived) current.arrive?.(p.get('at'));
+    arrived = location.hash;
+    current.relook?.();
     clearPackets();
     for (const n of svg.querySelectorAll('.order')) n.remove();
     emphasise();
@@ -913,8 +917,10 @@
   const depthToggle = () => {
     state.plain = !state.plain;
     $('#depth').textContent = state.plain ? 'Plain' : 'Engineer';
+    const kept = current.tap ? vb : null;
     state.view = null;
     route();
+    if (kept) { setBox(kept); current.relook(); }
   };
   function help() {
     if ($('.sheet')) { $('.sheet').remove(); return; }
@@ -1038,14 +1044,17 @@
     light(null);
     current.hover = false;
   });
-  svg.addEventListener('dblclick', () => fly(home(), 600));
+  svg.addEventListener('dblclick', () => { if (!current.tap) fly(home(), 600); });
 
   const lead = stories.has('tour') ? 'tour' : A.stories[0].id;
   if (lead !== 'tour') { $('#begin').textContent = `Begin: ${stories.get(lead).title.toLowerCase()} story`; $('#tour').textContent = 'Story'; }
   $('#begin').addEventListener('click', () => go({ story: lead, step: 1 }));
   const map = views.has('containers') ? 'containers' : A.views[0].id;
   $('#explore').addEventListener('click', () => go({ view: views.has('canvas') ? 'canvas' : map }));
-  $('#atlas').addEventListener('click', () => go({ view: 'canvas' }));
+  $('#atlas').addEventListener('click', () => {
+    if (state.view === 'canvas' && !state.story && location.hash) { history.replaceState(null, '', '#view=canvas'); arrived = location.hash; fly(home(), 700); } else go({ view: 'canvas' });
+  });
+  addEventListener('resize', () => current?.lod?.(vb));
   $('#home').addEventListener('click', () => go({}));
   $('#find').addEventListener('click', () => search(true));
   $('#theme').addEventListener('click', themeToggle);

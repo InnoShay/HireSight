@@ -73,7 +73,10 @@
       for (const n of body.querySelectorAll('[tabindex]')) n.removeAttribute('tabindex');
       for (const n of built.nodes.values()) {
         const ev = n.e?.evidence?.[0];
-        if (ev && n.g.classList.contains('node')) h('text', { class: 'evidence', x: n.box.x, y: n.box.y + n.box.h + 11 }, n.g).textContent = `${ev.file} · ${ev.symbol}`;
+        if (!ev || state.plain || !n.g.classList.contains('node')) continue;
+        const full = `${ev.file} · ${ev.symbol}`;
+        const fits = Math.floor(n.box.w / 5.45);
+        h('text', { class: 'evidence', x: n.box.x, y: n.box.y + n.box.h + 11 }, n.g).textContent = full.length > fits ? `${full.slice(0, Math.max(1, fits - 1))}…` : full;
       }
       const head = h('text', { class: 'tile-title', x: 0, y: -120 }, g);
       X.wrap(head, v.title, 1320, 0, 56, 2);
@@ -104,7 +107,7 @@
         const [l, top] = [t.x - 40 * t.scale, t.y - 200 * t.scale];
         const on = l < cx + hw && l + w > cx - hw && top < cy + hh && top + tall > cy - hh;
         t.body.style.display = on ? '' : 'none';
-        if (k >= 0.45 * (t.scale > 1 ? 0.5 : 1) && cx >= l && cx <= l + w && cy >= top && cy <= top + tall) here = id;
+        if ((k >= 0.45 / t.scale || 1360 * t.scale * k >= svg.clientWidth * 0.6) && cx >= l && cx <= l + w && cy >= top && cy <= top + tall) here = id;
       }
       if (here === named_) return;
       named_ = here;
@@ -118,7 +121,10 @@
       if (!tile) return;
       const id = tile.dataset.id;
       // First a flight to the sheet; once it fills the view, a dive into it.
-      if (tile.getBoundingClientRect().width < svg.clientWidth * 0.6) {
+      const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+      const fit = boxOf(id);
+      const there = scaleOf([vx, vy, vw, vh]) >= scaleOf(fit) * 0.85 && Math.abs(vx + vw / 2 - fit[0] - fit[2] / 2) < fit[2] / 2 && Math.abs(vy + vh / 2 - fit[1] - fit[3] / 2) < fit[3] / 2;
+      if (!there) {
         history.replaceState(null, '', `#view=canvas&at=${id}`);
         arrive(id);
         return;
@@ -138,6 +144,8 @@
     };
     // Tabbing to a sheet that is off screen brings it into view.
     layer.addEventListener('focusin', (ev) => { const t = ev.target.closest('.tile'); if (t?.matches(':focus-visible')) arrive(t.dataset.id); });
-    return { nodes, routes: new Map(), box: world, limits: [500, world[2] * 1.1], lod, arrive, tap, keys, sheets: [...tiles.keys()] };
+    const relook = () => { named_ = null; lod(svg.getAttribute('viewBox').split(' ').map(Number)); };
+    // A narrow screen may come in until the words are legible, so the closest limit follows its width.
+    return { nodes, routes: new Map(), box: world, get limits() { return [Math.min(500, svg.clientWidth / 1.8), world[2] * 1.1]; }, lod, relook, arrive, tap, keys, sheets: [...tiles.keys()] };
   };
 })();

@@ -422,7 +422,7 @@
   $('#stage').appendChild(inset);
   new MutationObserver(() => {
     const [x, y, w, hh] = svg.getAttribute('viewBox').split(' ').map(Number);
-    const zoomed = w < 1150 && !state.story;
+    const zoomed = w < 1150 && !state.story && !X.current().tap;
     inset.style.display = zoomed ? '' : 'none';
     if (!zoomed) return;
     inset.textContent = '';
@@ -464,6 +464,8 @@
   }
   const saveSVG = () => save(new Blob([plateSVG()], { type: 'image/svg+xml' }), `hiresight-${state.view}.svg`);
   function savePNG() {
+    // The whole canvas is larger than a browser can paint into one image; its drawing saves as SVG instead.
+    if (state.view === 'canvas') { saveSVG(); return; }
     const img = new Image();
     img.onload = () => {
       const c = html('canvas', { width: img.width * 2, height: img.height * 2 });
@@ -489,7 +491,7 @@
       }
     };
     group('Set pieces', pieces);
-    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (l.plate) X.go({ view: l.plate, lens: l.id }); else if (state.story || !params().has('view') || state.view === 'plug') X.go({ view: 'containers', lens: l.id }); else { address(l.id); X.route(); } }]));
+    group('Lenses', L.lenses.map((l) => [l.name, l.says, () => { state.lens = l.id; if (l.plate) X.go({ view: l.plate, lens: l.id }); else if (state.story || !params().has('view') || ['plug', 'canvas'].includes(state.view)) X.go({ view: 'containers', lens: l.id }); else { address(l.id); X.route(); } }]));
     group('More', [['Trace an action', A.edition === 'shareable' ? 'One action across the plates that draw it' : 'One action across the plates that draw it, down to the files', () => trace()], ['Gallery', 'Perform the living plates on a loop (G)', startGallery], ['Save plate as SVG', '', saveSVG], ['Save plate as PNG', '', savePNG]]);
   }
   $('#more').addEventListener('click', tools);
