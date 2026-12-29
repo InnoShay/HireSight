@@ -15,6 +15,17 @@ const browser = await chromium.launch();
 function measure(minLabel) {
   const out = [];
   const plate = document.querySelector('#plate');
+  // The canvas holds every plate at once (each is measured on its own); here only the text a reader can see must be readable.
+  if (plate.querySelector('.atlas-canvas')) {
+    const shown = (n) => { for (let e = n; e && e !== plate; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.05) return false; return true; };
+    const frame = plate.getBoundingClientRect();
+    for (const t of plate.querySelectorAll('text')) {
+      const r = t.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
+      if (t.textContent.trim() && r.right > frame.left && r.left < frame.right && r.bottom > frame.top && r.top < frame.bottom && size < minLabel && shown(t)) out.push(`text ${size.toFixed(1)}px: "${t.textContent.slice(0, 30)}"`);
+    }
+    return out;
+  }
   const rect = (n) => n.getBoundingClientRect();
   const hit = (a, b, pad = 0) => a.left < b.right - pad && b.left < a.right - pad && a.top < b.bottom - pad && b.top < a.bottom - pad;
   const nodes = [...plate.querySelectorAll('.node')].map((g) => ({ id: g.dataset.id, r: rect(g.querySelector('.body')), g }));
@@ -165,6 +176,27 @@ for (const file of ['index.html', 'shareable.html']) {
   await expect('story does not open on its title card', () => !!document.querySelector('#chapter'));
   await page.mouse.move(900, 450); await page.mouse.down(); await page.mouse.move(600, 450, { steps: 4 }); await page.mouse.up();
   await expect('a swipe does not leave the title card', () => !document.querySelector('#chapter'));
+  await page.evaluate(() => window.atlas.go({ view: 'canvas' }));
+  await expect('canvas lacks a plate', () => document.querySelectorAll('.tile').length === window.ATLAS.views.length - 1 && document.querySelector('.atlas-canvas.l-far'));
+  // Every layer of the canvas, on the smallest laptop width, shows nothing too small to read.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(500);
+  for (const w of [null, 7000, 5600, 3000, 2100, 1800, 1200, 700]) {
+    await page.evaluate((width) => { if (width) window.atlas.fly([7600 - width / 2, 1300 - width / 4, width, width / 2], 0); else window.atlas.fly(window.atlas.home(), 0); }, w);
+    await page.waitForTimeout(450);
+    for (const e of (await page.evaluate(measure, 9.5)).slice(0, 4)) errors.push(`canvas at ${w || 'whole'}: ${e}`);
+    await page.screenshot({ path: join(shots, `canvas-${w || 'whole'}.png`) });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => window.atlas.fly(window.atlas.home(), 0));
+  await page.locator('.tile[data-id="data"]').focus();
+  await page.keyboard.press('Enter');
+  await expect('canvas does not fly to a sheet', () => document.querySelector('.atlas-canvas.l-near, .atlas-canvas.l-mid') && location.hash.includes('at=data') && document.querySelector('#plate-no').textContent.includes('Data') && document.querySelector('.tile[data-id="data"] .node .name'));
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter');
+  await expect('canvas does not open a sheet', () => location.hash === '#view=data' && window.atlas.state.view === 'data');
+  await page.keyboard.press('Escape');
+  await expect('Escape does not return to the canvas', () => location.hash.includes('view=canvas'));
   await page.evaluate(() => { window.atlas.go({ view: 'exploded', flat: 1 }); });
   await expect('exploded view does not fold', () => window.atlas.state.view === 'exploded' && document.querySelector('#orderbar').textContent === 'Lift apart');
   await page.waitForTimeout(1500);

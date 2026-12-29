@@ -418,6 +418,7 @@
     svg.setAttribute('viewBox', b.join(' '));
     svg.classList.toggle('near', b[2] < 1000);
     svg.classList.toggle('far', b[2] > 1700);
+    current?.lod?.(b);
   };
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   function fly(to, ms = 1100) {
@@ -433,7 +434,7 @@
     };
     requestAnimationFrame(tick);
   }
-  const home = () => [-8, -8, 1336, Math.max(656, (current?.height || 640) + 16)];
+  const home = () => current?.box || [-8, -8, 1336, Math.max(656, (current?.height || 640) + 16)];
 
   /* ---------- packets: one loop, paused when hidden ---------- */
   const SHAPES = {
@@ -502,6 +503,13 @@
       if (m) html('li', { text: `${el.get(m.from).name} to ${el.get(m.to).name}: ${m.carries}` }, list);
     }
     for (const row of view.rows || []) html('li', { text: row.slice(1).join(', ') }, list);
+    for (const id of current.sheets || []) html('li', { text: `${views.get(id).scope}: ${views.get(id).title}` }, list);
+  }
+
+  function head(view) {
+    $('#plate-no').textContent = view.plate ? `Plate ${String(view.plate).padStart(2, '0')} · ${view.scope}` : view.scope;
+    $('#title').textContent = view.title;
+    $('#question').textContent = view.question;
   }
 
   function show(id, { from = null, enter = true } = {}) {
@@ -517,9 +525,7 @@
       setBox(start);
       if (from) fly(home(), 700);
     }
-    $('#plate-no').textContent = `Plate ${String(view.plate).padStart(2, '0')} · ${view.scope}`;
-    $('#title').textContent = view.title;
-    $('#question').textContent = view.question;
+    head(view);
     crumbs(view);
     legend(view);
     outline(view);
@@ -733,6 +739,7 @@
     const from = state.from;
     state.from = null;
     show(p.get('view'), { from });
+    current.arrive?.(p.get('at'));
     clearPackets();
     for (const n of svg.querySelectorAll('.order')) n.remove();
     emphasise();
@@ -914,7 +921,7 @@
     const sheet = html('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Keys' }, document.body);
     html('h2', { text: 'Keys' }, sheet);
     const dl = html('dl', {}, sheet);
-    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['L', 'Lenses, set pieces, trace, export'], ['I', 'Pull the plug'], ['X', 'Exploded view, lift or fold'], ['G', 'Gallery'], ['?', 'This help']]) {
+    for (const [k, v] of [['→ or Space', 'Next step'], ['←', 'Previous step'], ['↑ ↓', 'Chapter'], ['Enter', 'Dive into the chosen object or first focused one'], ['Esc', 'Back out'], ['A', 'Autoplay'], ['R', 'Replay step'], ['O', 'All steps'], ['S', 'Speaker notes'], ['F', 'Full screen'], ['M', 'Motion on or off'], ['T', 'Theme'], ['Cmd or Ctrl + K', 'Search'], ['Arrows, + - 0', 'On the canvas: move, zoom, see it all'], ['L', 'Lenses, set pieces, trace, export'], ['I', 'Pull the plug'], ['X', 'Exploded view, lift or fold'], ['G', 'Gallery'], ['?', 'This help']]) {
       html('dt', { class: 'caps', text: k }, dl);
       html('dd', { text: v }, dl);
     }
@@ -925,7 +932,8 @@
     if (state.story) { go({ view: views.has('overview') ? 'overview' : state.view }); return; }
     if (state.sel) { go({ view: state.view }); return; }
     const parent = views.get(state.view).parent;
-    go(parent ? { view: parent } : {});
+    if (parent) go({ view: parent });
+    else go(views.has('canvas') && state.view !== 'canvas' ? { view: 'canvas', at: state.view } : {});
   }
 
   addEventListener('keydown', (ev) => {
@@ -933,6 +941,7 @@
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.tagName === 'INPUT') return;
     const k = ev.key.toLowerCase();
     const onNode = ev.target.closest?.('.node, .row');
+    if (!state.story && $('#search').hidden && !$('.sheet') && current.keys?.(ev)) return;
     if (k === 'escape') back();
     else if (k === 't') themeToggle();
     else if (k === 'm') motionToggle();
@@ -964,7 +973,8 @@
   const scale = () => Math.max(vb[2] / svg.clientWidth, vb[3] / svg.clientHeight);
   function zoomBy(f, cx, cy) {
     flight += 1;
-    const w = Math.max(600, Math.min(2400, vb[2] * f));
+    const [least, most] = current.limits || [600, 2400];
+    const w = Math.max(least, Math.min(most, vb[2] * f));
     const k = w / vb[2];
     const pt = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
     setBox([pt.x - (pt.x - vb[0]) * k, pt.y - (pt.y - vb[1]) * k, w, vb[3] * k]);
@@ -1007,7 +1017,8 @@
       return;
     }
     if (!drag.moved) {
-      activate(ev.target.closest?.('.node, .row')?.dataset.id);
+      if (current.tap) current.tap(ev.target);
+      else activate(ev.target.closest?.('.node, .row')?.dataset.id);
     } else if (state.motion) {
       const id = ++flight;
       const glide = () => {
@@ -1033,7 +1044,8 @@
   if (lead !== 'tour') { $('#begin').textContent = `Begin: ${stories.get(lead).title.toLowerCase()} story`; $('#tour').textContent = 'Story'; }
   $('#begin').addEventListener('click', () => go({ story: lead, step: 1 }));
   const map = views.has('containers') ? 'containers' : A.views[0].id;
-  $('#explore').addEventListener('click', () => go({ view: map }));
+  $('#explore').addEventListener('click', () => go({ view: views.has('canvas') ? 'canvas' : map }));
+  $('#atlas').addEventListener('click', () => go({ view: 'canvas' }));
   $('#home').addEventListener('click', () => go({}));
   $('#find').addEventListener('click', () => search(true));
   $('#theme').addEventListener('click', themeToggle);
@@ -1062,5 +1074,5 @@
   document.body.classList.toggle('still', !state.motion);
   $('#verified').textContent = `Verified against commit ${A.meta.commit} on ${A.meta.verified}${A.meta.stale.length ? ` · ${A.meta.stale.length} items out of date` : ''}`;
   document.fonts.ready.then(() => { drawCover(); route(); requestAnimationFrame(loop); document.body.dataset.ready = '1'; });
-  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
+  window.atlas = { go, state, wrap, drawNode, focusBox, route, h, html, el, rel, views, stories, svg, builders, SHAPES, drawLedger, fly, home, zoomBy, head, clearPackets, emphasise, speaker: () => speaker(), current: () => current };
 })();

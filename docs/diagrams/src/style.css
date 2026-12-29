@@ -189,3 +189,31 @@ body.still #monogram{display:none}
 @media (prefers-reduced-motion:reduce){#monogram{display:none}}
 #stage{transition:transform .5s cubic-bezier(.22,1,.36,1)}
 #chapter{touch-action:none}
+/* the canvas: each layer of detail fades in as you come closer */
+#plate .atlas-canvas .district rect{fill:none;stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+#plate .atlas-canvas .district text{font:600 230px var(--serif)}
+#plate .atlas-canvas .tile{cursor:pointer;outline:none}
+#plate .atlas-canvas .sheet-of{fill:var(--canvas);stroke:var(--hairline);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#plate .atlas-canvas .tile:hover .sheet-of,#plate .atlas-canvas .tile:focus-visible .sheet-of{stroke:var(--accent);stroke-width:2}
+#plate .atlas-canvas .tile text,#plate .atlas-canvas .tile .tile-body,#plate .atlas-canvas .district text{transition:opacity .35s}
+#plate .atlas-canvas .tile-body text,#plate .atlas-canvas .tile .lod{opacity:0}
+#plate .atlas-canvas .tile .list{opacity:1}
+#plate .atlas-canvas .tile .tile-title{font:600 50px var(--serif);opacity:0}
+#plate .atlas-canvas .tile .tile-name{font:600 160px var(--serif);opacity:0;pointer-events:none}
+#plate .atlas-canvas .tile .evidence{font:9px var(--mono);fill:var(--muted);opacity:0}
+#plate .atlas-canvas.l-far .tile-name{opacity:1}
+#plate .atlas-canvas.l-far .tile-body{opacity:.5}#plate .atlas-canvas.l-far .hero .tile-body{opacity:1}#plate .atlas-canvas.l-far .hero .tile-name{opacity:0}#plate .atlas-canvas.l-far .hero .map-name{opacity:1;font-size:150px}
+#plate .atlas-canvas .map-name{opacity:0}
+#plate .atlas-canvas.l-far .tile-name{paint-order:stroke;stroke:var(--canvas);stroke-width:36px;stroke-linejoin:round}
+#plate .atlas-canvas.l-mid .district text{opacity:.45}#plate .atlas-canvas.l-near .district text,#plate .atlas-canvas.l-deep .district text{opacity:0}
+#plate .atlas-canvas.l-mid .hero .tile-title{opacity:1}
+#plate .atlas-canvas.l-mid .tile-title,#plate .atlas-canvas.l-near .tile-title,#plate .atlas-canvas.l-deep .tile-title{opacity:1}
+#plate .atlas-canvas.map-reads .hero .tile-body text,#plate .atlas-canvas.l-near .tile-body text,#plate .atlas-canvas.l-deep .tile-body text{opacity:1}
+#plate .atlas-canvas.l-mid .hero .tile-body text.lod,#plate .atlas-canvas.l-mid .hero .tile-body text.evidence,#plate .atlas-canvas.l-near .tile-body text.lod{opacity:0}
+#plate .atlas-canvas.l-deep .tile-body .lod{opacity:1}
+#plate .atlas-canvas.l-deep .tile .evidence{opacity:1}
+#plate .atlas-canvas.l-near .tile .evidence,#plate .atlas-canvas.l-mid .tile .evidence{opacity:0}
+body.still #plate .atlas-canvas .tile *{transition:none}
+#plate .atlas-canvas .tile .far-only{opacity:0}#plate .atlas-canvas.l-far .hero .far-only{opacity:0}
+/* the map's zoomed-out counts belong to the plate on its own, not to the canvas */
+#plate .atlas-canvas .tile .far-only,#plate .atlas-canvas .tile .far-only text{opacity:0!important}
