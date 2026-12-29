@@ -18,6 +18,10 @@
 - Three screen sizes, both themes and reduced motion run in the browser test, with keyboard paths. A separate keyboard-only pass over the set pieces, 390 px and 800 px windows, load time (under 0.1 s) and frame rate (60 fps on this machine) were checked once. Motion was judged mostly from stills.
 - Limit: at phone width the plates fit but are small, and need zooming; touch gestures are untested.
 
+## Completeness pass (after M5)
+- Checked against BRIEF sections 3, 5 and 6. Added: playback on the flow plates, sequence plates for reopening a run and the contact form, failure paths for sign-in, explaining and deletion, a first-load monogram, the pointer tilt on the exploded view, and swipe past chapter cards.
+- Still partial: the brief's single infinite canvas. Plates are separate sheets reached by diving, search and the Plates list; semantic zoom is on the map only.
+
 ## Skipped, with reason
 - Ownership lens: no owners are declared anywhere. Time-lapse: the history shows file updates, not architecture growing. Sound: optional, not built. CI staleness check: proposed only; the repository has no CI.
 

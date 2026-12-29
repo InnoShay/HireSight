@@ -1,6 +1,34 @@
 // The core flows as sequences: lanes are model elements, a message is [from, to, text, type, relation].
 const flows = [
   {
+    id: 'flow-history', plate: 41, scope: 'Reopening', type: 'seq',
+    title: 'A saved run is reopened from the database, not ranked again',
+    question: 'How does a past ranking come back?',
+    lanes: ['page.history', 'store.history', 'store.session', 'page.results'],
+    names: { 'page.history': 'History', 'store.history': 'Saved runs', 'store.session': 'Tab storage', 'page.results': 'Results' },
+    messages: [
+      ['page.history', 'store.history', 'this account’s runs?', 'request', 'page.history->store.history'],
+      ['store.history', 'page.history', 'saved runs', 'response'],
+      ['page.history', 'page.history', 'if it fails: logged only', 'error'],
+      ['page.history', 'store.session', 'copy the chosen run', 'write'],
+      ['store.session', 'page.results', 'read back; no model call', 'response'],
+    ],
+  },
+  {
+    id: 'flow-contact', plate: 42, scope: 'Contact form', type: 'seq',
+    title: 'A contact message goes straight from the browser to Web3Forms',
+    question: 'Where does a visitor’s message go?',
+    lanes: ['person.visitor', 'page.contact', 'ext.web3forms'],
+    names: { 'person.visitor': 'Visitor', 'page.contact': 'Contact page', 'ext.web3forms': 'Web3Forms' },
+    messages: [
+      ['person.visitor', 'page.contact', 'name, email, subject, message', 'request'],
+      ['page.contact', 'ext.web3forms', 'the message', 'request', 'page.contact->ext.web3forms'],
+      ['ext.web3forms', 'page.contact', 'success or not', 'response'],
+      ['page.contact', 'person.visitor', 'thanks, and the form clears', 'response'],
+      ['page.contact', 'page.contact', 'if it fails: an error message', 'error'],
+    ],
+  },
+  {
     id: 'flow-signin', plate: 14, scope: 'Signing in', type: 'seq',
     title: 'Firebase signs people in, and each private screen waits for its answer',
     question: 'How does someone get in?',
@@ -9,6 +37,7 @@ const flows = [
     messages: [
       ['page.login', 'ext.fireauth', 'password or provider', 'request', 'page.login->ext.fireauth'],
       ['ext.fireauth', 'page.login', 'signed-in user', 'response'],
+      ['page.login', 'page.login', 'if refused: a message, stays here', 'error'],
       ['page.login', 'store.users', 'profile, the first time', 'write', 'page.login->store.users'],
       ['page.login', 'ui.loader', 'short animation, then the dashboard'],
       ['ui.guard', 'ext.fireauth', 'who is signed in?', 'event', 'ui.guard->ext.fireauth'],
@@ -55,7 +84,9 @@ const flows = [
       ['page.results', 'api.analysis', 'job and resume texts', 'request', 'page.results->api.analysis'],
       ['api.analysis', 'ext.gemini', 'excerpts', 'request', 'api.analysis->ext.gemini'],
       ['ext.gemini', 'api.analysis', 'skills, reasons', 'response'],
+      ['api.analysis', 'api.analysis', 'if the model errors: placeholders', 'error'],
       ['api.analysis', 'page.results', 'per resume', 'response', 'api.analysis->page.results'],
+      ['page.results', 'page.results', 'if the request fails: Basic mode, no save', 'error'],
       ['page.results', 'page.results', 'fills the cards', 'request'],
       ['page.results', 'store.history', 'the finished run', 'write', 'page.results->store.history'],
       ['page.results', 'api.notify', 'top five names and scores', 'event', 'page.results->api.notify'],

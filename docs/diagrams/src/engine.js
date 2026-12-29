@@ -487,7 +487,7 @@
       s.append(names[t]);
     }
     for (const k of view.type === 'table' ? [] : kinds) if (k !== 'built') html('span', { text: `${k} = ${k === 'partial' ? 'half-ruled' : k === 'planned' || k === 'not built' ? 'dashed' : 'dotted'}` }, box);
-    if (!state.motion && view.play) html('span', { text: 'numbers = order' }, box);
+    if (!state.motion && view.play && view.type === 'graph' && !view.unordered) html('span', { text: 'numbers = order' }, box);
     if (view.legend) html('span', { text: view.legend }, box);
   }
 
@@ -645,12 +645,16 @@
     state.step = Math.max(0, Math.min(steps.length - 1, state.step));
     const step = steps[state.step];
     $('#chapter')?.remove();
-    const next = steps.slice(state.step).find((s) => !s.card);
-    show(step.card ? next.view : step.view, { enter: false });
+    const ahead = steps.slice(state.step).find((s) => !s.card);
+    show(step.card ? ahead.view : step.view, { enter: false });
     clearPackets();
     emphasise();
     if (step.card) {
       const card = html('div', { id: 'chapter' }, $('#stage'));
+      // The card covers the drawing, so it takes the swipe itself.
+      let from = null;
+      card.addEventListener('pointerdown', (ev) => { from = ev.clientX; });
+      card.addEventListener('pointerup', (ev) => { const d = ev.clientX - (from ?? ev.clientX); from = null; if (Math.abs(d) > 60) (d < 0 ? next : prev)(); });
       const many = story.chapters.length > 1;
       html('p', { class: 'caps', text: many ? `${story.title} · chapter ${step.ci + 1} of ${story.chapters.length}` : `${story.minutes} minute story` }, card);
       const art = h('svg', { viewBox: '0 0 360 300', 'aria-hidden': 'true' }, card);
@@ -736,8 +740,9 @@
     (views.get(state.view).play || []).forEach(([edge, text, type], i) => {
       const r = current.routes.get(edge);
       if (!r) return;
+      const view = views.get(state.view);
       if (state.motion) addPacket(r, text, type || r.type, i);
-      else {
+      else if (view.type === 'graph' && !view.unordered) {
         // At rest the order is numbered instead of coloured.
         // Take the first spot on the route where the number covers no label.
         const len = r.path.getTotalLength();

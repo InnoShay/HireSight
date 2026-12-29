@@ -372,6 +372,14 @@
     ['Exploded view', 'The layers lifted apart', () => X.go({ view: 'exploded' })],
   ];
 
+  /* ---------- the lifted floors tilt very slightly with the pointer ---------- */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  addEventListener('pointermove', (ev) => {
+    const tilt = state.view === 'exploded' && state.motion && !calm.matches;
+    $('#stage').style.transform = tilt ? `perspective(1600px) rotateX(${((0.5 - ev.clientY / innerHeight) * 2).toFixed(2)}deg) rotateY(${((ev.clientX / innerWidth - 0.5) * 2.4).toFixed(2)}deg)` : '';
+  }, { passive: true });
+  addEventListener('hashchange', () => { $('#stage').style.transform = ''; });
+
   /* ---------- gallery: performs real flows while nobody is touching ---------- */
   let gallery = 0;
   let idle = 0;

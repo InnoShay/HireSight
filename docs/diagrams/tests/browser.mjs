@@ -161,7 +161,11 @@ for (const file of ['index.html', 'shareable.html']) {
     await page.waitForTimeout(200);
     if (!(await page.locator('#lensbar').textContent()).includes(lens)) errors.push(`interaction: lens ${lens} is not the one shown`);
   }
-  await page.evaluate(() => { window.atlas.state.lens = null; window.atlas.go({ view: 'exploded', flat: 1 }); });
+  await page.evaluate(() => { window.atlas.state.lens = null; window.atlas.go({ story: 'flow-contact', step: 0 }); });
+  await expect('story does not open on its title card', () => !!document.querySelector('#chapter'));
+  await page.mouse.move(900, 450); await page.mouse.down(); await page.mouse.move(600, 450, { steps: 4 }); await page.mouse.up();
+  await expect('a swipe does not leave the title card', () => !document.querySelector('#chapter'));
+  await page.evaluate(() => { window.atlas.go({ view: 'exploded', flat: 1 }); });
   await expect('exploded view does not fold', () => window.atlas.state.view === 'exploded' && document.querySelector('#orderbar').textContent === 'Lift apart');
   await page.waitForTimeout(1500);
     await page.screenshot({ path: join(shots, 'piece-flat.png') });

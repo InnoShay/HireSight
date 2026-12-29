@@ -164,6 +164,7 @@ const plates = [
       ['page.settings', 'store.history', 'export: read own runs', 'request', 'page.settings->store.history'],
       ['page.settings', 'page.settings', 'download a JSON file', 'response'],
       ['page.settings', 'ext.fireauth', 'delete: re-enter password', 'request', 'page.settings->ext.fireauth'],
+      ['page.settings', 'page.settings', 'wrong password: nothing removed', 'error'],
       ['page.settings', 'store.history', 'remove own runs', 'write'],
       ['page.settings', 'store.users', 'remove profile', 'write', 'page.settings->store.users'],
       ['page.settings', 'ext.fireauth', 'remove the account', 'request'],

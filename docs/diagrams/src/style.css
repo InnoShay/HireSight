@@ -182,3 +182,10 @@ body.still .traveller{display:none}
 @media (prefers-reduced-motion:reduce){.traveller{display:none}}
 /* narrow windows: nothing wider than the screen; the top bar scrolls sideways */
 @media (max-width:640px){#app{grid-template-columns:minmax(0,1fr)}#bar{gap:12px;overflow-x:auto}#bar>*{flex:none}#crumbs{flex:none;max-width:52vw}#head h1{font-size:26px}#foot{flex-wrap:wrap;gap:8px}#legend{gap:12px}}
+/* first load: the monogram, then the cover */
+#monogram{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--canvas);font:600 96px var(--serif);pointer-events:none;animation:monogram 1.1s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes monogram{0%,45%{opacity:1}100%{opacity:0;visibility:hidden}}
+body.still #monogram{display:none}
+@media (prefers-reduced-motion:reduce){#monogram{display:none}}
+#stage{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#chapter{touch-action:none}
